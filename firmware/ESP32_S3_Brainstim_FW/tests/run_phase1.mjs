@@ -7,7 +7,8 @@ const rp=path.resolve(root,'../RP2040_DDS_FW');
 const build=path.join(import.meta.dirname,'build');
 fs.mkdirSync(build,{recursive:true});
 const mocks=path.join(import.meta.dirname,'mocks');
-const clang=process.env.CLANG || 'C:/Program Files/LLVM/bin/clang.exe';
+const clang=process.env.CLANG || (process.platform==='win32' ? 'C:/Program Files/LLVM/bin/clang.exe'
+  : fs.existsSync('/opt/homebrew/opt/llvm/bin/clang') ? '/opt/homebrew/opt/llvm/bin/clang' : 'clang');
 function compile(name, sources, include, extra=[]) {
   const dest=path.join(build,name+'.wasm');
   execFileSync(clang,['--target=wasm32','-std=c11','-O2','-nostdlib','-fno-builtin',
@@ -15,14 +16,17 @@ function compile(name, sources, include, extra=[]) {
     ...include.flatMap(i=>['-I',i]),...extra,...sources,'-o',dest],{stdio:'inherit'});
   return fs.readFileSync(dest);
 }
-const rpBinary=compile('rp',[path.join(rp,'main.c'),path.join(rp,'dds_tables.c'),
+const rpBinary=compile('rp',[path.join(rp,'main.c'),path.join(rp,'dds_tables.c'),path.join(rp,'vsense.c'),
   path.join(import.meta.dirname,'rp_harness.c')],[path.join(mocks,'rp'),rp],['-Dmain=rp_main']);
-for(const scenario of ['normal','timeout','early_stop','reset','wrap','freq_slew']) {
+for(const scenario of ['normal','timeout','early_stop','reset','wrap','freq_slew','electrode_off','sense_dead','two_channel']) {
  let instance, ticks=0, now=scenario==='wrap'?0xffff0000:0;
  let out=false,dummy=false,maxScale=0,lastSwitchTime=0,connectedAt=0,finished=false;
  let lastScale=0,lastTime=0,firstRamp=-1,lastRamp=-1,maxRate=0;
  let lastInc=0,lastIncTime=0,maxOctPerSec=0,idleJumpOk=false,reachedAt=-1;
- const stopAt=scenario==='early_stop'?500000:60000000;
+ const sensing=scenario==='electrode_off'||scenario==='sense_dead';
+ let tripAt=-1,trippedAt=-1,scaleAtTrip=0;
+ const stopAt=scenario==='early_stop'?500000:sensing?120000000:60000000;
+ let max2=0,rate2=0,last2=0,lastT2=0,seen2Fault=-1,max0After=0;
  const env={
    sin:Math.sin,lround:Math.round,
    test_now:()=>now>>>0,
@@ -48,6 +52,33 @@ for(const scenario of ['normal','timeout','early_stop','reset','wrap','freq_slew
    test_wait:()=>{
      const e=instance.exports, elapsed=Math.floor(ticks*819.2), scale=e.applied_scale();
      maxScale=Math.max(maxScale,scale);
+     if(scenario==='two_channel') {
+       // Channel 1 runs its own 2 mA request from 5 s, loses its electrode at 30 s, and must not disturb channel 0.
+       const s2=e.applied_scale2();
+       e.command2(elapsed>=5000000?1:0,2000);
+       if(elapsed>=30000000)e.set_sense2(38500);
+       max2=Math.max(max2,s2);
+       if(ticks%1000===0){if(lastT2&&elapsed-lastT2)rate2=Math.max(rate2,Math.abs(s2-last2)*5000/65536*1e6/(elapsed-lastT2));last2=s2;lastT2=elapsed;}
+       if(seen2Fault<0&&(e.fault_code2()&16))seen2Fault=elapsed;
+       if(seen2Fault>=0)max0After=Math.max(max0After,scale);
+       assert.equal(e.fault_code(),0,'channel 0 never faults because of channel 1');
+     }
+     if(sensing) {
+       // Healthy load until 20 s into the ramp, then the electrode comes off (voltage runs to the rail)
+       // or the sense amplifier loses its supply (no-signal code).
+       if(elapsed>=20000000 && tripAt<0){tripAt=elapsed;e.set_sense(scenario==='electrode_off'?38500:0xFFFF);}
+       const want=scenario==='electrode_off'?16:32;
+       if(tripAt<0)assert.equal(e.fault_code(),0,'no fault while the electrode voltage is normal');
+       if(trippedAt<0 && (e.fault_code()&want)){trippedAt=elapsed;scaleAtTrip=scale;}
+       if(elapsed>tripAt+1000000 && tripAt>=0 && e.output_state()===0) {
+         assert(trippedAt>=0,'fault bit '+want+' latched');
+         assert(trippedAt-tripAt>=40000 && trippedAt-tripAt<=150000,'debounced trip after '+(trippedAt-tripAt)+' us');
+         assert(scaleAtTrip>0 && maxScale<=scaleAtTrip+2,'current never rose after the trip');
+         assert.equal(scale,0);assert(!out&&!dummy);assert(maxRate<100.2,'ramp-down stays within 0.1 mA/s');
+         assert.equal(e.status_vpeak(),scenario==='electrode_off'?38500:0xFFFF);
+         finished=true;throw new Error('DONE');
+       }
+     }
      if(scale && firstRamp<0)firstRamp=elapsed;
      if(scale===65536)lastRamp=elapsed;
      if(scenario==='freq_slew') {
@@ -71,6 +102,14 @@ for(const scenario of ['normal','timeout','early_stop','reset','wrap','freq_slew
        assert.equal(scale,0); assert(!out&&!dummy);
        if(scenario!=='early_stop') {assert.equal(maxScale,65536);assert(maxRate<100.2);}
        if(scenario==='timeout')assert(e.fault_code()&1);
+       if(scenario==='two_channel') {
+         assert.equal(max2,e.amp(2000),'channel 1 reached its own 2 mA, not channel 0\'s 5 mA');
+         assert(rate2<100.2,'channel 1 ramp '+rate2);
+         assert(seen2Fault>=30040000&&seen2Fault<=30150000,'channel 1 electrode trip at '+seen2Fault);
+         assert.equal(max0After,65536,'channel 0 kept ramping to full scale after channel 1 tripped');
+         assert.equal(e.output_state2(),0);assert.equal(e.applied_scale2(),0);
+         assert.equal(e.status_vpeak2(),38500);assert.equal(e.status_vpeak(),1000,'each channel reports its own electrode voltage first');
+       }
        if(scenario==='freq_slew') {
          assert(idleJumpOk);
          assert(maxOctPerSec>0.5 && maxOctPerSec<1.6,'frequency slew rate '+maxOctPerSec);
@@ -90,6 +129,15 @@ for(const scenario of ['normal','timeout','early_stop','reset','wrap','freq_slew
  try{e.rp_main();}catch(error){if(error.message!=='DONE')throw error;}
  assert(finished);
  assert.equal(e.check_tables(),0,'LUT midpoint/range/scaling checks');
+ if(scenario==='normal') {
+   // 600 ADC counts of sine = 600 x 34.138 mV = 20.48 V peak at the electrodes; channel 1 has a dead amplifier.
+   const r=e.sense_block(600,0);
+   assert(Math.abs((r&0xffff)-20483)<=40,'sine peak '+(r&0xffff)+' mV');assert.equal(r>>>16,1,'dead amplifier reads as no signal');
+   assert(Math.abs((e.sense_block(600,1)&0xffff)-20483)<=40,'one glitched sample does not move the peak');
+   assert.equal(e.sense_block(0,0)&0xffff,0);
+   assert.equal(e.impedance(10000,5000),2000);assert.equal(e.impedance(25000,5000),5000);
+   assert.equal(e.impedance(10000,99),0,'no impedance below 100 uA');assert.equal(e.impedance(0xffff,5000),0);
+ }
  console.log('PASS RP2040 '+scenario+'; peak ramp window '+maxRate.toFixed(3)+' uA/s'+
    (scenario==='freq_slew'?'; peak frequency slew '+maxOctPerSec.toFixed(2)+' oct/s':''));
 }
@@ -109,20 +157,29 @@ assert.notEqual(ee.wave(255),0);
 ee.freq(30000);assert.deepEqual([0,1,2,3,4].map(i=>ee.wire(i)),[1,128,195,201,1]);
 ee.amp(5);assert.deepEqual([0,1,2].map(i=>ee.wire(i)),[3,136,19]);
 assert.equal(ee.get_status(),0);assert(ee.is_off());
-for(const packet of [[0,0,0,0,0,0],[2,0,0,0,0,0],[2,165,9,0,0,0],
- [2,165,0,1,0,0],[2,165,0,0,1,0],[2,165,0,0,4,0]]) {
+for(const packet of [[0,0,0,0,0,0],[3,0,0,0,0,0],[2,165,0,0,0,0],[3,165,9,0,0,0],
+ [3,165,0,1,0,0],[3,165,0,0,1,0],[3,165,0,0,4,0]]) {
  ee.set_status(...packet);assert.notEqual(ee.get_status(),0);assert(!ee.is_off());
 }
-ee.set_status(2,165,5,5000,1,0);assert.equal(ee.get_status(),0);assert(!ee.is_off());
+ee.set_status(3,165,5,5000,1,0);assert.equal(ee.get_status(),0);assert(!ee.is_off());
+assert.equal(ee.impedance(),0);assert(!ee.vpeak_valid(),'0xFFFF means the sense circuit has no signal');
+ee.set_sense(12500,0);ee.set_status(3,165,4,5000,1,1);assert.equal(ee.get_status(),0);
+assert(ee.vpeak_valid());assert.equal(ee.impedance(),2500,'12.5 V at 5 mA is 2.5 kohm');
+ee.set_status(3,165,3,50,1,1);assert.equal(ee.get_status(),0);assert.equal(ee.impedance(),0,'no impedance below 100 uA');
+ee.init(1);ee.power_up();ee.set_status(3,165,4,5000,1,1);ee.set_sense(12500,0);ee.advance(250);
+assert.equal(ee.alert_count(),0);assert(ee.allowed());
+ee.set_sense(38500,16);ee.set_status(3,165,5,4000,1,0);ee.advance(250);
+assert.equal(ee.alert_count(),1,'electrode fault raises one alert');assert.equal(ee.last_alert_code(),16);
+assert(!ee.allowed(),'electrode fault gates commands');ee.advance(250);assert.equal(ee.alert_count(),1);
 ee.init(5);assert(ee.present(0)&&ee.present(2)&&!ee.present(1)&&!ee.present(3));
 assert.equal(ee.broadcast(),0);assert.equal(ee.write_count(),2);
 ee.init(0);assert(!ee.present(0));
 ee.init(1);ee.power_up();assert(ee.allowed());
-ee.set_status(2,165,4,5000,1,1);ee.stop();assert(!ee.allowed(),'stop gates commands immediately');
+ee.set_status(3,165,4,5000,1,1);ee.stop();assert(!ee.allowed(),'stop gates commands immediately');
 ee.advance(250);assert.equal(ee.state(),2);assert.equal(ee.poweroff_count(),0);
-ee.set_status(2,165,5,100,1,0);ee.advance(53000);assert.equal(ee.poweroff_count(),0);
+ee.set_status(3,165,5,100,1,0);ee.advance(53000);assert.equal(ee.poweroff_count(),0);
 ee.set_read_error(1);ee.advance(13000);assert.equal(ee.state(),5);assert.equal(ee.poweroff_count(),0);
-ee.set_read_error(0);ee.set_status(2,165,0,0,0,0);ee.advance(250);
+ee.set_read_error(0);ee.set_status(3,165,0,0,0,0);ee.advance(250);
 assert.equal(ee.poweroff_count(),1);assert.equal(ee.state(),5);assert(!ee.allowed());
 assert(ee.off_count()>=2);
 ee.init(1);ee.power_up();ee.stop();ee.advance(250);
@@ -143,12 +200,19 @@ send([4,1,...Array(300).fill(0)]);assert.equal(ie.enabled(),0);
 send([4,1,0]);assert.equal(ie.enabled(),0);
 send([4,1]);assert.equal(ie.enabled(),1);
 ie.receive(6);ie.finish(); // repeated START invokes FINISH before REQUEST
-const packet=Array.from({length:15},()=>ie.request());ie.finish();
-assert.deepEqual(packet,[128,195,201,1,136,19,0,0,0,2,5,210,4,1,165]);
+const packet=Array.from({length:19},()=>ie.request());
+assert.equal(ie.request(),255,'padding after the 19th byte');ie.finish();
+assert.deepEqual(packet,[128,195,201,1,136,19,0,0,0,3,5,210,4,1,57,48,255,255,165]);
 assert.equal(ie.timestamp(),12345);
-ie.receive(6);const direct=Array.from({length:15},()=>ie.request());ie.finish();
+ie.receive(6);const direct=Array.from({length:19},()=>ie.request());ie.finish();
 assert.deepEqual(direct,packet);
-console.log('PASS RP2040 I2C clamps, mHz precision, malformed writes, repeated START and 15-byte status');
+// Second channel: its own slave at the next address, its own request and status.
+assert.deepEqual([ie.address(0),ie.address(1)],[0x50,0x51]);
+ie.select(1);send([3,208,7]);assert.equal(ie.amp(),2000);send([4,1]);assert.equal(ie.enabled(),1);
+ie.receive(6);const second=Array.from({length:19},()=>ie.request());ie.finish();
+assert.deepEqual(second,[128,132,30,0,232,3,0,0,0,3,0,0,0,0,9,3,57,48,165]);
+ie.select(0);assert.equal(ie.amp(),5000,'channel 0 request untouched by channel 1 commands');assert.equal(ie.enabled(),1);
+console.log('PASS RP2040 I2C clamps, mHz precision, malformed writes, repeated START, 19-byte v3 status and two channels on two addresses');
 
 
 const mainSource=fs.readFileSync(path.join(root,'main/main.c'),'utf8');
@@ -184,7 +248,7 @@ execFileSync(clang,['--target=wasm32','-std=c11','-fsyntax-only','-Werror=implic
 console.log('PASS edited BLE command/worker C syntax with SDK mocks');
 
 const html=fs.readFileSync(path.join(root,'web/ble_test.html'),'utf8');
-const {parseStatusLine,stateRank,channelLabel}=await import(new URL('../web/dds_status.ts',import.meta.url));
+const {parseStatusLine,stateRank,channelLabel,impedanceText,alertText}=await import(new URL('../web/dds_status.ts',import.meta.url));
 const ramp=parseStatusLine('DDS S0 FREQ=30000.000 WAVE=SINE AMP=5.000 STATE=RAMP_DOWN CURRENT=2.123 OUT=1 DUMMY=0');
 assert.equal(ramp.ch,'0');assert.equal(ramp.current,2.123);assert.equal(ramp.freq,30000);
 assert.equal(stateRank(ramp.state),2);assert.equal(channelLabel(ramp),'RAMP');
@@ -195,7 +259,16 @@ assert.equal(absent.state,'N/A');assert.equal(channelLabel(absent),'N/A');assert
 const failed=parseStatusLine('DDS S2 ERR ESP_ERR_TIMEOUT');
 assert.equal(stateRank(failed.state),0,'an I2C error must never read as ramping or on');assert(failed.fault);
 assert.equal(parseStatusLine('DDS S4 FREQ=1 WAVE=SINE AMP=0 STATE=OFF CURRENT=0 OUT=0 DUMMY=0'),null);
+assert.equal(ramp.z,null);assert.equal(ramp.vpk,null,'lines from older firmware still parse');
+const live=parseStatusLine('DDS S0 FREQ=1000.000 WAVE=SINE AMP=5.000 STATE=ACTIVE CURRENT=5.000 OUT=1 DUMMY=0 VPK=12.35 Z=2469');
+assert.equal(live.vpk,12.35);assert.equal(live.z,2469);assert.equal(impedanceText(live),'2.47 kΩ');assert(!live.fault&&!live.electrode);
+const nosense=parseStatusLine('DDS S0 FREQ=1000.000 WAVE=SINE AMP=5.000 STATE=OFF CURRENT=0.000 OUT=0 DUMMY=0 VPK=-1.00 Z=0');
+assert.equal(nosense.vpk,null);assert.equal(nosense.z,null);assert.equal(impedanceText(nosense),'');
+const lead=parseStatusLine('DDS S2 FREQ=1000.000 WAVE=SINE AMP=5.000 STATE=RAMP_DOWN CURRENT=3.100 OUT=1 DUMMY=0 VPK=38.50 Z=12419 FAULT ELECTRODE');
+assert(lead.fault&&lead.electrode);assert.equal(channelLabel(lead),'NO ELECTRODE');
+assert(alertText('ALERT S2 ELECTRODE VPK=38.50 CODE=16').includes('electrode disconnected'));
+assert.equal(alertText('DDS OK'),null);
 assert(!html.includes('Channel 7'));assert(html.includes('max="30000"'));assert(html.includes('max="5"'));
 for (const id of ['freq-out','amp-out','wave-canvas','channel-status-list','btn-dac-on','btn-dac-off'])
  assert(html.includes(`id="${id}"`),'missing #'+id);
-console.log('PASS web status parsing, four channels, faults and live ramp status');
+console.log('PASS web status parsing, four channels, faults, live ramp status, impedance and electrode alerts');

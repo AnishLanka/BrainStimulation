@@ -1,0 +1,418 @@
+[
+ {
+  "module": "Buck-Boost RevB",
+  "order_zip": "boards/Buck_Boost/BuckBoost_RevB_fabrication.zip",
+  "outline_gerber_mm": [
+   58.928,
+   17.018
+  ],
+  "outline_motherboard_mm": [
+   58.928,
+   17.018
+  ],
+  "outline_ok": true,
+  "worst_offset_mm": 0.0,
+  "pins": [
+   {
+    "pin": "J1.1",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.5,
+    "motherboard_hole_mm": 1.5,
+    "ok": true
+   },
+   {
+    "pin": "J1.2",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.5,
+    "motherboard_hole_mm": 1.5,
+    "ok": true
+   },
+   {
+    "pin": "J2.1",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.5,
+    "motherboard_hole_mm": 1.5,
+    "ok": true
+   },
+   {
+    "pin": "J2.2",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.5,
+    "motherboard_hole_mm": 1.5,
+    "ok": true
+   }
+  ]
+ },
+ {
+  "module": "Boost 79.7 V",
+  "order_zip": "boards/Boost/Boost_79V7_Prototype_JLCPCB.zip",
+  "outline_gerber_mm": [
+   54.229,
+   26.543
+  ],
+  "outline_motherboard_mm": [
+   54.229,
+   26.543
+  ],
+  "outline_ok": true,
+  "worst_offset_mm": 0.0,
+  "pins": [
+   {
+    "pin": "J1.1",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.02,
+    "motherboard_hole_mm": 1.0,
+    "ok": true
+   },
+   {
+    "pin": "J1.2",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.02,
+    "motherboard_hole_mm": 1.0,
+    "ok": true
+   },
+   {
+    "pin": "J2.1",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.02,
+    "motherboard_hole_mm": 1.0,
+    "ok": true
+   },
+   {
+    "pin": "J2.2",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.02,
+    "motherboard_hole_mm": 1.0,
+    "ok": true
+   },
+   {
+    "pin": "C5.1",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.2,
+    "motherboard_hole_mm": 1.2,
+    "ok": true
+   },
+   {
+    "pin": "C5.2",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.2,
+    "motherboard_hole_mm": 1.2,
+    "ok": true
+   }
+  ]
+ },
+ {
+  "module": "Rail Splitter",
+  "order_zip": "boards/Rail_Splitter/RailSplitter_Prototype_JLCPCB.zip",
+  "outline_gerber_mm": [
+   50.673,
+   19.431
+  ],
+  "outline_motherboard_mm": [
+   50.673,
+   19.431
+  ],
+  "outline_ok": true,
+  "worst_offset_mm": 0.0,
+  "pins": [
+   {
+    "pin": "J1.1",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.5,
+    "motherboard_hole_mm": 1.5,
+    "ok": true
+   },
+   {
+    "pin": "J1.2",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.5,
+    "motherboard_hole_mm": 1.5,
+    "ok": true
+   },
+   {
+    "pin": "J2.1",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.3,
+    "motherboard_hole_mm": 1.3,
+    "ok": true
+   },
+   {
+    "pin": "J2.2",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.3,
+    "motherboard_hole_mm": 1.3,
+    "ok": true
+   },
+   {
+    "pin": "J2.3",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.3,
+    "motherboard_hole_mm": 1.3,
+    "ok": true
+   }
+  ]
+ },
+ {
+  "module": "Howland Pump Rev B",
+  "order_zip": "boards/Howland_Pump/HowlandPump_RevB_JLCPCB.zip",
+  "outline_gerber_mm": [
+   56.0,
+   70.0
+  ],
+  "outline_motherboard_mm": [
+   56.0,
+   70.0
+  ],
+  "outline_ok": true,
+  "worst_offset_mm": 0.0,
+  "pins": [
+   {
+    "pin": "J1.1",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.0,
+    "motherboard_hole_mm": 1.0,
+    "ok": true
+   },
+   {
+    "pin": "J1.2",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.0,
+    "motherboard_hole_mm": 1.0,
+    "ok": true
+   },
+   {
+    "pin": "J1.3",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.0,
+    "motherboard_hole_mm": 1.0,
+    "ok": true
+   },
+   {
+    "pin": "J2.1",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.0,
+    "motherboard_hole_mm": 1.0,
+    "ok": true
+   },
+   {
+    "pin": "J2.2",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.0,
+    "motherboard_hole_mm": 1.0,
+    "ok": true
+   },
+   {
+    "pin": "J3.1",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.0,
+    "motherboard_hole_mm": 1.0,
+    "ok": true
+   },
+   {
+    "pin": "J3.2",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.0,
+    "motherboard_hole_mm": 1.0,
+    "ok": true
+   },
+   {
+    "pin": "J4.1",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.0,
+    "motherboard_hole_mm": 1.0,
+    "ok": true
+   },
+   {
+    "pin": "J4.2",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.0,
+    "motherboard_hole_mm": 1.0,
+    "ok": true
+   },
+   {
+    "pin": "mount",
+    "offset_mm": 0.0,
+    "module_hole_mm": 3.2,
+    "motherboard_hole_mm": 3.2,
+    "ok": true
+   },
+   {
+    "pin": "mount",
+    "offset_mm": 0.0,
+    "module_hole_mm": 3.2,
+    "motherboard_hole_mm": 3.2,
+    "ok": true
+   },
+   {
+    "pin": "mount",
+    "offset_mm": 0.0,
+    "module_hole_mm": 3.2,
+    "motherboard_hole_mm": 3.2,
+    "ok": true
+   },
+   {
+    "pin": "mount",
+    "offset_mm": 0.0,
+    "module_hole_mm": 3.2,
+    "motherboard_hole_mm": 3.2,
+    "ok": true
+   }
+  ]
+ },
+ {
+  "module": "Signal Generator Rev C",
+  "order_zip": "boards/Signal_Generator/SignalGen_Prototype_RevC_JLCPCB.zip",
+  "outline_gerber_mm": [
+   74.676,
+   95.902
+  ],
+  "outline_motherboard_mm": [
+   74.676,
+   95.902
+  ],
+  "outline_ok": true,
+  "worst_offset_mm": 0.0,
+  "pins": [
+   {
+    "pin": "J1.1",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.02,
+    "motherboard_hole_mm": 1.0,
+    "ok": true
+   },
+   {
+    "pin": "J1.2",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.02,
+    "motherboard_hole_mm": 1.0,
+    "ok": true
+   },
+   {
+    "pin": "J1.3",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.02,
+    "motherboard_hole_mm": 1.0,
+    "ok": true
+   },
+   {
+    "pin": "J1.4",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.02,
+    "motherboard_hole_mm": 1.0,
+    "ok": true
+   },
+   {
+    "pin": "J1.5",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.02,
+    "motherboard_hole_mm": 1.0,
+    "ok": true
+   },
+   {
+    "pin": "J1.6",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.02,
+    "motherboard_hole_mm": 1.0,
+    "ok": true
+   },
+   {
+    "pin": "J1.7",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.02,
+    "motherboard_hole_mm": 1.0,
+    "ok": true
+   },
+   {
+    "pin": "J2.1",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.02,
+    "motherboard_hole_mm": 1.0,
+    "ok": true
+   },
+   {
+    "pin": "J2.2",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.02,
+    "motherboard_hole_mm": 1.0,
+    "ok": true
+   },
+   {
+    "pin": "J2.3",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.02,
+    "motherboard_hole_mm": 1.0,
+    "ok": true
+   },
+   {
+    "pin": "J2.4",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.02,
+    "motherboard_hole_mm": 1.0,
+    "ok": true
+   },
+   {
+    "pin": "J2.5",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.02,
+    "motherboard_hole_mm": 1.0,
+    "ok": true
+   },
+   {
+    "pin": "J2.6",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.02,
+    "motherboard_hole_mm": 1.0,
+    "ok": true
+   },
+   {
+    "pin": "J2.7",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.02,
+    "motherboard_hole_mm": 1.0,
+    "ok": true
+   },
+   {
+    "pin": "J3.1",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.4,
+    "motherboard_hole_mm": 1.4,
+    "ok": true
+   },
+   {
+    "pin": "J3.2",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.4,
+    "motherboard_hole_mm": 1.4,
+    "ok": true
+   },
+   {
+    "pin": "J3.3",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.4,
+    "motherboard_hole_mm": 1.4,
+    "ok": true
+   },
+   {
+    "pin": "J4.1",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.4,
+    "motherboard_hole_mm": 1.4,
+    "ok": true
+   },
+   {
+    "pin": "J4.2",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.4,
+    "motherboard_hole_mm": 1.4,
+    "ok": true
+   },
+   {
+    "pin": "J4.3",
+    "offset_mm": 0.0,
+    "module_hole_mm": 1.4,
+    "motherboard_hole_mm": 1.4,
+    "ok": true
+   }
+  ]
+ }
+]

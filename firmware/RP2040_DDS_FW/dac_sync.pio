@@ -1,19 +1,24 @@
 .program dac_sync
-; DAC8830 chip select. SPI0 produces one 16-bit word per sample, DMA timer paced
-; (SPI mode 0, SCLK idle low). Count the 16 physical falling edges with CS low,
-; then raise CS: the DAC loads the code on that rising edge. CS stays high for
-; 8 cycles (64 ns at 125 MHz) before the loop, above the 30 ns minimum.
-; A MOV PINS instruction toggles the optional debug pad after every sample.
-; The CPU replaces it with NOP when the debug pin is disabled.
+; Chip selects for two DAC8830s sharing SPI0. The DMA timer delivers one 16-bit word every
+; 1.6 us, alternating channel 0, channel 1 (SPI mode 0, SCLK idle low, 1.024 us per word).
+; SET pins: bit 0 = CS of channel 0 (DAC_CS_PIN), bit 1 = CS of channel 1 (DAC_CS_PIN + 1).
+; For each word: pull that channel's CS low, count the 16 physical falling SCLK edges, then
+; raise it; the DAC loads the code on that rising edge. Both CS lines stay high for 8 cycles
+; (64 ns at 125 MHz, above the 30 ns minimum) before the other channel's CS goes low.
+; The program is started with both CS high, before the first DMA word, so word 0 is channel 0.
 .wrap_target
 set y, 15
-set pins, 0
-bits:
+set pins, 0b10          ; channel 0 selected
+bits0:
 wait 1 pin 0
 wait 0 pin 0
-jmp y-- bits
-set pins, 1 [7]
-mov x, ~x
-mov pins, x
-nop [23]
+jmp y-- bits0
+set pins, 0b11 [7]
+set y, 15
+set pins, 0b01          ; channel 1 selected
+bits1:
+wait 1 pin 0
+wait 0 pin 0
+jmp y-- bits1
+set pins, 0b11 [7]
 .wrap

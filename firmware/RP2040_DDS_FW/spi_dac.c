@@ -9,14 +9,16 @@
 #include "pico/stdlib.h"
 #include "dac_sync.pio.h"
 
-static uint16_t buffers[2][DMA_WORDS];
-static uint32_t buffer_scale[2];
+static uint16_t buffers[2][DMA_WORDS];          /* two DMA buffers, each interleaved ch0, ch1, ch0, ... */
+static uint32_t buffer_scale[2][DDS_CHANNELS];
 static int dma_ch[2], timer_id;
 static uint sync_sm;
-static uint32_t phase;
+static uint32_t phase[DDS_CHANNELS];
 static volatile uint32_t completed;
 static bool stream_failed;
-static uint32_t zero_since;
+static uint32_t zero_since[DDS_CHANNELS];
+static const uint cs_pins[DDS_CHANNELS] = {DAC_CS_PIN, DAC_CS2_PIN};
+static const uint flt_pins[DDS_CHANNELS] = {DAC_FLT_PIN, DAC_FLT2_PIN};
 
 /* DAC8830 wire format: one 16-bit code, MSB first, sampled on rising SCLK,
  * loaded into the DAC on the CS rising edge. spi_write16_blocking returns only
@@ -29,29 +31,33 @@ static void write_code(uint cs_pin, uint16_t code) {
 static void cs_init(uint pin) { gpio_init(pin); gpio_put(pin, 1); gpio_set_dir(pin, GPIO_OUT); }
 static void flt_init(uint pin) { gpio_init(pin); gpio_set_dir(pin, GPIO_IN); gpio_disable_pulls(pin); }
 void spi_dac_init(void) {
-    cs_init(DAC_CS_PIN); cs_init(DAC_CS2_PIN);
-    /* ISOW7741 EN/FLT has an external 10k pull-up; never drive it from the MCU. */
-    flt_init(DAC_FLT_PIN); flt_init(DAC_FLT2_PIN);
     spi_init(spi0, SPI_BAUD_HZ);
     spi_set_format(spi0, SPI_WORD_BITS, SPI_CPOL_0, SPI_CPHA_0, SPI_MSB_FIRST);
     gpio_set_function(SPI_SCK_PIN, GPIO_FUNC_SPI);
     gpio_set_function(SPI_MOSI_PIN, GPIO_FUNC_SPI);
-    /* Both DACs reset to code 0, which is -VREF on the bipolar output stage.
-     * Load midpoint on the streamed channel and park the second channel there.
-     * This is not a startup inhibit; hardware must hold the output off until
-     * rails are valid and this write has landed. */
-    write_code(DAC_CS_PIN, DAC_MIDPOINT);
-    write_code(DAC_CS2_PIN, DAC_MIDPOINT);
-}
-void spi_dac_write(uint16_t value) { write_code(DAC_CS_PIN, value); }
-bool spi_dac_iso_fault(void) { return !gpio_get(DAC_FLT_PIN); }
-
-static void __not_in_flash_func(fill)(unsigned b, uint32_t inc, const uint16_t *lut, uint32_t scale) {
-    for (unsigned i = 0; i < DMA_SAMPLES; ++i) {
-        phase += inc;
-        buffers[b][i] = scale_sample(lut[phase >> LUT_SHIFT], scale);
+    /* Both DACs reset to code 0, which is -VREF on the bipolar output stage, so both are
+     * written to midpoint first. This is not a startup inhibit; hardware must hold the
+     * output off until rails are valid and this write has landed. */
+    for (unsigned ch = 0; ch < DDS_CHANNELS; ++ch) {
+        cs_init(cs_pins[ch]);
+        flt_init(flt_pins[ch]); /* ISOW7741 EN/FLT has an external 10k pull-up; never drive it. */
     }
-    buffer_scale[b] = scale;
+    for (unsigned ch = 0; ch < DDS_CHANNELS; ++ch) write_code(cs_pins[ch], DAC_MIDPOINT);
+}
+bool spi_dac_iso_fault(unsigned ch) { return !gpio_get(flt_pins[ch]); }
+
+static void __not_in_flash_func(fill)(unsigned b, const uint32_t *inc, const uint16_t *const *lut, const uint32_t *scale) {
+    for (unsigned ch = 0; ch < DDS_CHANNELS; ++ch) {
+        uint32_t ph = phase[ch], step = inc[ch], gain = scale[ch];
+        const uint16_t *table = lut[ch];
+        uint16_t *dst = &buffers[b][ch];
+        for (unsigned i = 0; i < DMA_SAMPLES; ++i) {
+            ph += step;
+            dst[i * DDS_CHANNELS] = scale_sample(table[ph >> LUT_SHIFT], gain);
+        }
+        phase[ch] = ph;
+        buffer_scale[b][ch] = gain;
+    }
 }
 static void __isr dma_done(void) {
     uint32_t mask = (1u << dma_ch[0]) | (1u << dma_ch[1]);
@@ -61,33 +67,24 @@ static void __isr dma_done(void) {
     if (pending & (1u << dma_ch[1])) completed |= 2u;
     __sev();
 }
-void spi_dac_stream_start(uint32_t inc, const uint16_t *lut) {
-    /* Hardware timer delivers one 16-bit word every 3.2 us at 125 MHz.
-     * SPI drains each word in about 1 us, leaving room for CS framing. */
+void spi_dac_stream_start(void) {
+    /* The hardware timer delivers one 16-bit word every 1.6 us at 125 MHz, alternating
+     * channels. SPI drains each word in about 1 us, leaving room for CS framing. */
     hard_assert(clock_get_hz(clk_sys) == SYS_CLOCK_KHZ * 1000UL);
     sync_sm = pio_claim_unused_sm(pio0, true);
-    uint16_t instructions[dac_sync_program.length];
-    for (uint i = 0; i < dac_sync_program.length; ++i) instructions[i] = dac_sync_program.instructions[i];
-#if SAMPLE_DEBUG_PIN < 0
-    instructions[7] = pio_encode_nop(); /* replace MOV PINS, X only */
-#endif
-    struct pio_program program = dac_sync_program;
-    program.instructions = instructions;
-    uint offset = pio_add_program(pio0, &program);
+    uint offset = pio_add_program(pio0, &dac_sync_program);
     pio_sm_config cfg = dac_sync_program_get_default_config(offset);
     sm_config_set_in_pins(&cfg, SPI_SCK_PIN);
-    sm_config_set_set_pins(&cfg, DAC_CS_PIN, 1);
-#if SAMPLE_DEBUG_PIN >= 0
-    pio_gpio_init(pio0, SAMPLE_DEBUG_PIN);
-    sm_config_set_out_pins(&cfg, SAMPLE_DEBUG_PIN, 1);
-    pio_sm_set_consecutive_pindirs(pio0, sync_sm, SAMPLE_DEBUG_PIN, 1, true);
-#endif
-    pio_gpio_init(pio0, DAC_CS_PIN);
-    pio_sm_set_consecutive_pindirs(pio0, sync_sm, DAC_CS_PIN, 1, true);
+    sm_config_set_set_pins(&cfg, DAC_CS_PIN, DDS_CHANNELS);
     pio_sm_init(pio0, sync_sm, offset, &cfg);
-    pio_sm_exec(pio0, sync_sm, pio_encode_set(pio_x, 0));
+    /* Both chip selects high before PIO takes the pins, so no DAC sees a false frame. */
+    pio_sm_set_pins_with_mask(pio0, sync_sm, 3u << DAC_CS_PIN, 3u << DAC_CS_PIN);
+    pio_sm_set_consecutive_pindirs(pio0, sync_sm, DAC_CS_PIN, DDS_CHANNELS, true);
+    for (unsigned ch = 0; ch < DDS_CHANNELS; ++ch) pio_gpio_init(pio0, cs_pins[ch]);
     pio_sm_set_enabled(pio0, sync_sm, true);
-    fill(0, inc, lut, 0); fill(1, inc, lut, 0);
+    static const uint32_t no_inc[DDS_CHANNELS], no_scale[DDS_CHANNELS];
+    const uint16_t *idle[DDS_CHANNELS] = {lut_table[WAVE_SINE], lut_table[WAVE_SINE]};
+    fill(0, no_inc, idle, no_scale); fill(1, no_inc, idle, no_scale);
     dma_ch[0] = dma_claim_unused_channel(true);
     dma_ch[1] = dma_claim_unused_channel(true);
     timer_id = dma_claim_unused_timer(true);
@@ -106,13 +103,13 @@ void spi_dac_stream_start(uint32_t inc, const uint16_t *lut) {
     irq_set_enabled(DMA_IRQ_0, true);
     dma_start_channel_mask(1u << dma_ch[0]);
 }
-bool spi_dac_stream_service(uint32_t inc, const uint16_t *lut, uint32_t scale) {
+bool spi_dac_stream_service(const uint32_t *inc, const uint16_t *const *lut, const uint32_t *scale) {
     uint32_t irq_state = save_and_disable_interrupts();
     uint32_t done = completed;
     completed = 0;
     restore_interrupts(irq_state);
     /* Never replay a stale buffer after a missed refill deadline.
-     * Leave DAC holding its last code; main stops petting watchdog. */
+     * Leave the DACs holding their last codes; main stops petting the watchdog. */
     if (done == 3u || (done && !dma_channel_is_busy(dma_ch[0]) && !dma_channel_is_busy(dma_ch[1]))) {
         stream_failed = true;
     }
@@ -124,12 +121,15 @@ bool spi_dac_stream_service(uint32_t inc, const uint16_t *lut, uint32_t scale) {
         dma_channel_set_read_addr(dma_ch[b], buffers[b], false);
         dma_channel_set_trans_count(dma_ch[b], DMA_WORDS, false);
     }
-    if (scale || buffer_scale[0] || buffer_scale[1]) zero_since = 0;
-    else if (!zero_since) zero_since = time_us_32();
+    for (unsigned ch = 0; ch < DDS_CHANNELS; ++ch) {
+        if (scale[ch] || buffer_scale[0][ch] || buffer_scale[1][ch]) zero_since[ch] = 0;
+        else if (!zero_since[ch]) zero_since[ch] = time_us_32() | 1u;
+    }
     return true;
 }
-bool spi_dac_stream_zero(void) {
-    return !stream_failed && zero_since && (uint32_t)(time_us_32() - zero_since) >= DAC_DRAIN_US;
+bool spi_dac_stream_zero(unsigned ch) {
+    return !stream_failed && zero_since[ch] && (uint32_t)(time_us_32() - zero_since[ch]) >= DAC_DRAIN_US;
 }
-
-uint32_t spi_dac_stream_max_scale(void) { return buffer_scale[0] > buffer_scale[1] ? buffer_scale[0] : buffer_scale[1]; }
+uint32_t spi_dac_stream_max_scale(unsigned ch) {
+    return buffer_scale[0][ch] > buffer_scale[1][ch] ? buffer_scale[0][ch] : buffer_scale[1][ch];
+}

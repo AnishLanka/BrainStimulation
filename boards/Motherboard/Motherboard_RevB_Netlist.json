@@ -1,0 +1,1403 @@
+{
+ "title": "Brain Stimulator Motherboard (integrator, 2 channels) Rev B - netlist",
+ "date": "2026-11-13",
+ "source": "gen/design.py",
+ "board_outline_mm": [
+  243.84,
+  180.34
+ ],
+ "parts": {
+  "J1": {
+   "value": "BATTERY 2.8-4.2V",
+   "footprint": "TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",
+   "mpn": "1729128",
+   "block": "Battery input",
+   "kind": "part",
+   "position_mm": [
+    7.62,
+    66.04
+   ],
+   "rotation_deg": 270,
+   "note": "One protected Li-ion cell. Pin 1 is +. Put the power switch in the battery lead."
+  },
+  "F1": {
+   "value": "PTC 3A hold",
+   "footprint": "Fuse_1812_4532Metric_Pad1.30x3.40mm_HandSolder",
+   "mpn": "1812L300/12GR",
+   "block": "Battery input",
+   "kind": "part",
+   "position_mm": [
+    20.32,
+    66.04
+   ],
+   "rotation_deg": 0,
+   "note": ""
+  },
+  "C1": {
+   "value": "22u 16V",
+   "footprint": "C_1206_3216Metric_Pad1.33x1.80mm_HandSolder",
+   "mpn": "GRM31CR61C226KE15L",
+   "block": "Battery input",
+   "kind": "part",
+   "position_mm": [
+    29.21,
+    66.04
+   ],
+   "rotation_deg": 0,
+   "note": ""
+  },
+  "TP1": {
+   "value": "VBAT",
+   "footprint": "TestPoint_Pad_D1.5mm",
+   "mpn": "",
+   "block": "Battery input",
+   "kind": "tp",
+   "position_mm": [
+    36.83,
+    66.04
+   ],
+   "rotation_deg": 0,
+   "note": ""
+  },
+  "TP2": {
+   "value": "GND",
+   "footprint": "TestPoint_Pad_D1.5mm",
+   "mpn": "",
+   "block": "Battery input",
+   "kind": "tp",
+   "position_mm": [
+    36.83,
+    71.12
+   ],
+   "rotation_deg": 0,
+   "note": ""
+  },
+  "M1": {
+   "value": "BUCK-BOOST CH1",
+   "footprint": "MOD_BuckBoost_RevB",
+   "mpn": "",
+   "block": "Buck-boost boards",
+   "kind": "module",
+   "position_mm": [
+    9.0,
+    5.0
+   ],
+   "rotation_deg": 0,
+   "note": "Buck-Boost RevB board. Feeds channel 1's isolated 12 V module only."
+  },
+  "M2": {
+   "value": "BUCK-BOOST CH2",
+   "footprint": "MOD_BuckBoost_RevB",
+   "mpn": "",
+   "block": "Buck-boost boards",
+   "kind": "module",
+   "position_mm": [
+    9.0,
+    157.0
+   ],
+   "rotation_deg": 0,
+   "note": "Buck-Boost RevB board. Feeds channel 2's isolated 12 V module only."
+  },
+  "M3": {
+   "value": "BUCK-BOOST LOGIC",
+   "footprint": "MOD_BuckBoost_RevB",
+   "mpn": "",
+   "block": "Buck-boost boards",
+   "kind": "module",
+   "position_mm": [
+    4.0,
+    41.0
+   ],
+   "rotation_deg": 0,
+   "note": "Buck-Boost RevB board. Feeds the Signal Generator and the Pico."
+  },
+  "C2": {
+   "value": "22u 16V",
+   "footprint": "C_1206_3216Metric_Pad1.33x1.80mm_HandSolder",
+   "mpn": "GRM31CR61C226KE15L",
+   "block": "Logic supply",
+   "kind": "part",
+   "position_mm": [
+    52.07,
+    62.23
+   ],
+   "rotation_deg": 0,
+   "note": ""
+  },
+  "TP3": {
+   "value": "3V3 LOGIC",
+   "footprint": "TestPoint_Pad_D1.5mm",
+   "mpn": "",
+   "block": "Logic supply",
+   "kind": "tp",
+   "position_mm": [
+    60.325,
+    62.23
+   ],
+   "rotation_deg": 0,
+   "note": ""
+  },
+  "J4": {
+   "value": "3V3 AUX",
+   "footprint": "PinHeader_1x02_P2.54mm_Vertical",
+   "mpn": "",
+   "block": "Logic supply",
+   "kind": "part",
+   "position_mm": [
+    24.13,
+    123.19
+   ],
+   "rotation_deg": 90,
+   "note": "Optional 3.3 V for the ESP32 dev kit. Use it on ONE motherboard only; never join two boards' 3.3 V."
+  },
+  "M9": {
+   "value": "SIGNAL GENERATOR",
+   "footprint": "MOD_SignalGen_RevC",
+   "mpn": "",
+   "block": "Signal generator",
+   "kind": "module",
+   "position_mm": [
+    65.0,
+    40.0
+   ],
+   "rotation_deg": 0,
+   "note": "Signal Generator Rev C board. J1/J2 are on the primary side; J3 is channel 1, J4 is channel 2."
+  },
+  "U1": {
+   "value": "Pico 2 W",
+   "footprint": "RaspberryPi_Pico_Common_THT",
+   "mpn": "SC1634",
+   "block": "Controller",
+   "kind": "part",
+   "position_mm": [
+    3.81,
+    111.125
+   ],
+   "rotation_deg": 90,
+   "note": "Raspberry Pi Pico 2 W on 2x 1x20 female headers. USB faces the left board edge."
+  },
+  "D1": {
+   "value": "SS14",
+   "footprint": "D_SMA",
+   "mpn": "SS14",
+   "block": "Controller",
+   "kind": "part",
+   "position_mm": [
+    8.89,
+    86.36
+   ],
+   "rotation_deg": 0,
+   "note": "Keeps USB 5 V off the 3.3 V logic rail when the Pico is plugged into a computer."
+  },
+  "C3": {
+   "value": "22u 16V",
+   "footprint": "C_1206_3216Metric_Pad1.33x1.80mm_HandSolder",
+   "mpn": "GRM31CR61C226KE15L",
+   "block": "Controller",
+   "kind": "part",
+   "position_mm": [
+    16.51,
+    80.01
+   ],
+   "rotation_deg": 0,
+   "note": ""
+  },
+  "C4": {
+   "value": "100n",
+   "footprint": "C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
+   "mpn": "C0805C104K5RACTU",
+   "block": "Controller",
+   "kind": "part",
+   "position_mm": [
+    15.24,
+    89.2
+   ],
+   "rotation_deg": 0,
+   "note": ""
+  },
+  "R1": {
+   "value": "0R DNP",
+   "footprint": "R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+   "mpn": "",
+   "block": "Controller",
+   "kind": "link",
+   "position_mm": [
+    55.88,
+    82.55
+   ],
+   "rotation_deg": 0,
+   "note": "Address bit 0. Leave open for 0; fit a 0 ohm link (or a solder blob) for 1."
+  },
+  "R4": {
+   "value": "4.7k",
+   "footprint": "R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+   "mpn": "RC0805FR-074K7L",
+   "block": "Controller",
+   "kind": "part",
+   "position_mm": [
+    55.88,
+    87.63
+   ],
+   "rotation_deg": 0,
+   "note": ""
+  },
+  "R2": {
+   "value": "0R DNP",
+   "footprint": "R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+   "mpn": "",
+   "block": "Controller",
+   "kind": "link",
+   "position_mm": [
+    49.53,
+    82.55
+   ],
+   "rotation_deg": 0,
+   "note": "Address bit 1. Leave open for 0; fit a 0 ohm link (or a solder blob) for 1."
+  },
+  "R5": {
+   "value": "4.7k",
+   "footprint": "R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+   "mpn": "RC0805FR-074K7L",
+   "block": "Controller",
+   "kind": "part",
+   "position_mm": [
+    49.53,
+    87.63
+   ],
+   "rotation_deg": 0,
+   "note": ""
+  },
+  "R3": {
+   "value": "0R DNP",
+   "footprint": "R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+   "mpn": "",
+   "block": "Controller",
+   "kind": "link",
+   "position_mm": [
+    43.18,
+    82.55
+   ],
+   "rotation_deg": 0,
+   "note": "Address bit 2. Leave open for 0; fit a 0 ohm link (or a solder blob) for 1."
+  },
+  "R6": {
+   "value": "4.7k",
+   "footprint": "R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+   "mpn": "RC0805FR-074K7L",
+   "block": "Controller",
+   "kind": "part",
+   "position_mm": [
+    43.18,
+    87.63
+   ],
+   "rotation_deg": 0,
+   "note": ""
+  },
+  "R7": {
+   "value": "4.7k",
+   "footprint": "R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+   "mpn": "RC0805FR-074K7L",
+   "block": "Controller",
+   "kind": "part",
+   "position_mm": [
+    24.13,
+    117.475
+   ],
+   "rotation_deg": 90,
+   "note": ""
+  },
+  "R8": {
+   "value": "4.7k",
+   "footprint": "R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+   "mpn": "RC0805FR-074K7L",
+   "block": "Controller",
+   "kind": "part",
+   "position_mm": [
+    26.67,
+    117.475
+   ],
+   "rotation_deg": 90,
+   "note": ""
+  },
+  "J3": {
+   "value": "I2C TO ESP32",
+   "footprint": "PinHeader_1x03_P2.54mm_Vertical",
+   "mpn": "",
+   "block": "Controller",
+   "kind": "part",
+   "position_mm": [
+    10.16,
+    123.19
+   ],
+   "rotation_deg": 90,
+   "note": "3-wire cable to the ESP32-S3 dev kit: GND, SDA (ESP32 GPIO 8), SCL (ESP32 GPIO 18)."
+  },
+  "U2": {
+   "value": "2S7BE_0312S3U",
+   "footprint": "GAPTEC_2S7BE_SIP7_Single",
+   "mpn": "2S7BE_0312S3U",
+   "block": "Channel 1",
+   "kind": "part",
+   "position_mm": [
+    72.39,
+    12.065
+   ],
+   "rotation_deg": 0,
+   "note": "Isolated 3.3 V to 12 V, 2 W. This part is the isolation barrier of channel 1: pins 1-2 primary, 5-7 channel."
+  },
+  "C5": {
+   "value": "22u 16V",
+   "footprint": "C_1206_3216Metric_Pad1.33x1.80mm_HandSolder",
+   "mpn": "GRM31CR61C226KE15L",
+   "block": "Channel 1",
+   "kind": "part",
+   "position_mm": [
+    71.12,
+    19.05
+   ],
+   "rotation_deg": 0,
+   "note": ""
+  },
+  "C6": {
+   "value": "10u 25V",
+   "footprint": "C_1206_3216Metric_Pad1.33x1.80mm_HandSolder",
+   "mpn": "GRM31CR61E106KA12L",
+   "block": "Channel 1",
+   "kind": "part",
+   "position_mm": [
+    92.71,
+    13.0
+   ],
+   "rotation_deg": 90,
+   "note": ""
+  },
+  "R9": {
+   "value": "100R 1W",
+   "footprint": "R_2512_6332Metric_Pad1.40x3.35mm_HandSolder",
+   "mpn": "CRCW2512100RFKEG",
+   "block": "Channel 1",
+   "kind": "part",
+   "position_mm": [
+    87.0,
+    24.13
+   ],
+   "rotation_deg": 90,
+   "note": "Preload, 200 ohm total across the 12 V output (0.72 W). Kept from the existing design."
+  },
+  "R10": {
+   "value": "100R 1W",
+   "footprint": "R_2512_6332Metric_Pad1.40x3.35mm_HandSolder",
+   "mpn": "CRCW2512100RFKEG",
+   "block": "Channel 1",
+   "kind": "part",
+   "position_mm": [
+    92.0,
+    24.13
+   ],
+   "rotation_deg": 90,
+   "note": "Preload, 200 ohm total across the 12 V output (0.72 W). Kept from the existing design."
+  },
+  "M4": {
+   "value": "BOOST CH1",
+   "footprint": "MOD_Boost_79V7",
+   "mpn": "",
+   "block": "Channel 1",
+   "kind": "module",
+   "position_mm": [
+    95.0,
+    5.0
+   ],
+   "rotation_deg": 0,
+   "note": "Boost 79.7 V board. The two extra holes take C5's leads if they are left long (support and a second connection)."
+  },
+  "M6": {
+   "value": "SPLITTER CH1",
+   "footprint": "MOD_RailSplitter",
+   "mpn": "",
+   "block": "Channel 1",
+   "kind": "module",
+   "position_mm": [
+    147.0,
+    34.0
+   ],
+   "rotation_deg": 90,
+   "note": "Rail Splitter board."
+  },
+  "M10": {
+   "value": "HOWLAND CH1",
+   "footprint": "MOD_HowlandPump_RevB",
+   "mpn": "",
+   "block": "Channel 1",
+   "kind": "module",
+   "position_mm": [
+    172.0,
+    10.0
+   ],
+   "rotation_deg": 0,
+   "note": "Howland Pump Rev B board on four M3 standoffs (use nylon hardware)."
+  },
+  "J5": {
+   "value": "ELECTRODES CH1",
+   "footprint": "TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",
+   "mpn": "1729128",
+   "block": "Channel 1",
+   "kind": "part",
+   "position_mm": [
+    237.49,
+    22.86
+   ],
+   "rotation_deg": 90,
+   "note": "Channel 1 output. Pin 1 = current output, pin 2 = MID (return)."
+  },
+  "TP4": {
+   "value": "MID1",
+   "footprint": "TestPoint_Pad_D1.5mm",
+   "mpn": "",
+   "block": "Channel 1",
+   "kind": "tp",
+   "position_mm": [
+    237.49,
+    34.29
+   ],
+   "rotation_deg": 0,
+   "note": ""
+  },
+  "TP5": {
+   "value": "ISO 3V3 CH1",
+   "footprint": "TestPoint_Pad_D1.5mm",
+   "mpn": "",
+   "block": "Channel 1",
+   "kind": "tp",
+   "position_mm": [
+    127.0,
+    37.465
+   ],
+   "rotation_deg": 0,
+   "note": ""
+  },
+  "U4": {
+   "value": "AMC1350",
+   "footprint": "SOIC-8_7.5x5.85mm_P1.27mm",
+   "mpn": "AMC1350DWVR",
+   "block": "Channel 1",
+   "kind": "part",
+   "position_mm": [
+    79.0575,
+    32.385
+   ],
+   "rotation_deg": 180,
+   "note": "Isolation amplifier, +/-5 V input, gain 0.4. Bridges the gap: pins 1-4 are on channel 1, pins 5-8 on the primary side."
+  },
+  "R13": {
+   "value": "1M 0.1%",
+   "footprint": "R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+   "mpn": "RT0805BRD071ML",
+   "block": "Channel 1",
+   "kind": "part",
+   "position_mm": [
+    111.125,
+    33.02
+   ],
+   "rotation_deg": 0,
+   "note": "Sense divider, top. Sees the full electrode voltage."
+  },
+  "R14": {
+   "value": "150k 0.1%",
+   "footprint": "R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+   "mpn": "RT0805BRD07150KL",
+   "block": "Channel 1",
+   "kind": "part",
+   "position_mm": [
+    104.775,
+    33.02
+   ],
+   "rotation_deg": 0,
+   "note": "Sense divider, bottom. With the amplifier's 1.25 Mohm input: 8.47 V at the port per volt at the input."
+  },
+  "R15": {
+   "value": "4.7R",
+   "footprint": "R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+   "mpn": "RC0805FR-074R7L",
+   "block": "Channel 1",
+   "kind": "part",
+   "position_mm": [
+    98.425,
+    33.02
+   ],
+   "rotation_deg": 0,
+   "note": "Filters the amplifier's supply, taken from the Signal Generator's isolated 3.3 V."
+  },
+  "C9": {
+   "value": "1u 16V",
+   "footprint": "C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
+   "mpn": "C0805C105K4RACTU",
+   "block": "Channel 1",
+   "kind": "part",
+   "position_mm": [
+    92.075,
+    33.02
+   ],
+   "rotation_deg": 0,
+   "note": ""
+  },
+  "C10": {
+   "value": "1u 16V",
+   "footprint": "C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
+   "mpn": "C0805C105K4RACTU",
+   "block": "Channel 1",
+   "kind": "part",
+   "position_mm": [
+    66.0,
+    32.385
+   ],
+   "rotation_deg": 0,
+   "note": ""
+  },
+  "R16": {
+   "value": "1k",
+   "footprint": "R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+   "mpn": "RC0805FR-071KL",
+   "block": "Channel 1",
+   "kind": "part",
+   "position_mm": [
+    36.83,
+    87.63
+   ],
+   "rotation_deg": 0,
+   "note": "Anti-alias filter into the Pico ADC (1k, 1 nF, 160 kHz)."
+  },
+  "C11": {
+   "value": "1n C0G",
+   "footprint": "C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
+   "mpn": "C0805C102J5GACTU",
+   "block": "Channel 1",
+   "kind": "part",
+   "position_mm": [
+    36.83,
+    82.55
+   ],
+   "rotation_deg": 0,
+   "note": ""
+  },
+  "U6": {
+   "value": "LTV-817",
+   "footprint": "DIP-4_W7.62mm",
+   "mpn": "LTV-817",
+   "block": "Channel 1",
+   "kind": "part",
+   "position_mm": [
+    75.19,
+    21.0
+   ],
+   "rotation_deg": 0,
+   "note": "Output-enable isolator (any PC817-type, DIP-4, 5 kV). Bridges the gap: pins 1-2 primary, pins 3-4 channel 1."
+  },
+  "R21": {
+   "value": "470",
+   "footprint": "R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+   "mpn": "RC0805FR-07470RL",
+   "block": "Channel 1",
+   "kind": "part",
+   "position_mm": [
+    70.5,
+    25.0
+   ],
+   "rotation_deg": 0,
+   "note": "LED current, about 4.5 mA from the Pico pin."
+  },
+  "R22": {
+   "value": "10k",
+   "footprint": "R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+   "mpn": "RC0805FR-0710KL",
+   "block": "Channel 1",
+   "kind": "part",
+   "position_mm": [
+    233.68,
+    40.0
+   ],
+   "rotation_deg": 0,
+   "note": "Holds the Howland amplifier disabled until the Pico turns the optocoupler on. Do not omit."
+  },
+  "C15": {
+   "value": "10n",
+   "footprint": "C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
+   "mpn": "C0805C103K5RACTU",
+   "block": "Channel 1",
+   "kind": "part",
+   "position_mm": [
+    233.68,
+    36.0
+   ],
+   "rotation_deg": 0,
+   "note": "Keeps noise off the enable line."
+  },
+  "J7": {
+   "value": "OUTPUT OFF CH1",
+   "footprint": "PinHeader_1x02_P2.54mm_Vertical",
+   "mpn": "",
+   "block": "Channel 1",
+   "kind": "part",
+   "position_mm": [
+    233.68,
+    45.72
+   ],
+   "rotation_deg": 0,
+   "note": "Hardware lock-out. Jumper cap fitted = channel 1 output off whatever the firmware does."
+  },
+  "U3": {
+   "value": "2S7BE_0312S3U",
+   "footprint": "GAPTEC_2S7BE_SIP7_Single",
+   "mpn": "2S7BE_0312S3U",
+   "block": "Channel 2",
+   "kind": "part",
+   "position_mm": [
+    72.39,
+    154.94
+   ],
+   "rotation_deg": 0,
+   "note": "Isolated 3.3 V to 12 V, 2 W. This part is the isolation barrier of channel 2: pins 1-2 primary, 5-7 channel."
+  },
+  "C7": {
+   "value": "22u 16V",
+   "footprint": "C_1206_3216Metric_Pad1.33x1.80mm_HandSolder",
+   "mpn": "GRM31CR61C226KE15L",
+   "block": "Channel 2",
+   "kind": "part",
+   "position_mm": [
+    71.12,
+    147.955
+   ],
+   "rotation_deg": 0,
+   "note": ""
+  },
+  "C8": {
+   "value": "10u 25V",
+   "footprint": "C_1206_3216Metric_Pad1.33x1.80mm_HandSolder",
+   "mpn": "GRM31CR61E106KA12L",
+   "block": "Channel 2",
+   "kind": "part",
+   "position_mm": [
+    92.71,
+    155.5
+   ],
+   "rotation_deg": 90,
+   "note": ""
+  },
+  "R11": {
+   "value": "100R 1W",
+   "footprint": "R_2512_6332Metric_Pad1.40x3.35mm_HandSolder",
+   "mpn": "CRCW2512100RFKEG",
+   "block": "Channel 2",
+   "kind": "part",
+   "position_mm": [
+    87.0,
+    166.37
+   ],
+   "rotation_deg": 90,
+   "note": "Preload, 200 ohm total across the 12 V output (0.72 W). Kept from the existing design."
+  },
+  "R12": {
+   "value": "100R 1W",
+   "footprint": "R_2512_6332Metric_Pad1.40x3.35mm_HandSolder",
+   "mpn": "CRCW2512100RFKEG",
+   "block": "Channel 2",
+   "kind": "part",
+   "position_mm": [
+    92.0,
+    166.37
+   ],
+   "rotation_deg": 90,
+   "note": "Preload, 200 ohm total across the 12 V output (0.72 W). Kept from the existing design."
+  },
+  "M5": {
+   "value": "BOOST CH2",
+   "footprint": "MOD_Boost_79V7",
+   "mpn": "",
+   "block": "Channel 2",
+   "kind": "module",
+   "position_mm": [
+    95.0,
+    148.5
+   ],
+   "rotation_deg": 0,
+   "note": "Boost 79.7 V board. The two extra holes take C5's leads if they are left long (support and a second connection)."
+  },
+  "M7": {
+   "value": "SPLITTER CH2",
+   "footprint": "MOD_RailSplitter",
+   "mpn": "",
+   "block": "Channel 2",
+   "kind": "module",
+   "position_mm": [
+    147.0,
+    91.5
+   ],
+   "rotation_deg": 270,
+   "note": "Rail Splitter board."
+  },
+  "M11": {
+   "value": "HOWLAND CH2",
+   "footprint": "MOD_HowlandPump_RevB",
+   "mpn": "",
+   "block": "Channel 2",
+   "kind": "module",
+   "position_mm": [
+    172.0,
+    96.0
+   ],
+   "rotation_deg": 0,
+   "note": "Howland Pump Rev B board on four M3 standoffs (use nylon hardware)."
+  },
+  "J6": {
+   "value": "ELECTRODES CH2",
+   "footprint": "TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",
+   "mpn": "1729128",
+   "block": "Channel 2",
+   "kind": "part",
+   "position_mm": [
+    237.49,
+    108.585
+   ],
+   "rotation_deg": 90,
+   "note": "Channel 2 output. Pin 1 = current output, pin 2 = MID (return)."
+  },
+  "TP6": {
+   "value": "MID2",
+   "footprint": "TestPoint_Pad_D1.5mm",
+   "mpn": "",
+   "block": "Channel 2",
+   "kind": "tp",
+   "position_mm": [
+    237.49,
+    120.015
+   ],
+   "rotation_deg": 0,
+   "note": ""
+  },
+  "TP7": {
+   "value": "ISO 3V3 CH2",
+   "footprint": "TestPoint_Pad_D1.5mm",
+   "mpn": "",
+   "block": "Channel 2",
+   "kind": "tp",
+   "position_mm": [
+    127.0,
+    138.43
+   ],
+   "rotation_deg": 0,
+   "note": ""
+  },
+  "U5": {
+   "value": "AMC1350",
+   "footprint": "SOIC-8_7.5x5.85mm_P1.27mm",
+   "mpn": "AMC1350DWVR",
+   "block": "Channel 2",
+   "kind": "part",
+   "position_mm": [
+    79.0575,
+    174.625
+   ],
+   "rotation_deg": 180,
+   "note": "Isolation amplifier, +/-5 V input, gain 0.4. Bridges the gap: pins 1-4 are on channel 2, pins 5-8 on the primary side."
+  },
+  "R17": {
+   "value": "1M 0.1%",
+   "footprint": "R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+   "mpn": "RT0805BRD071ML",
+   "block": "Channel 2",
+   "kind": "part",
+   "position_mm": [
+    111.125,
+    176.53
+   ],
+   "rotation_deg": 0,
+   "note": "Sense divider, top. Sees the full electrode voltage."
+  },
+  "R18": {
+   "value": "150k 0.1%",
+   "footprint": "R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+   "mpn": "RT0805BRD07150KL",
+   "block": "Channel 2",
+   "kind": "part",
+   "position_mm": [
+    104.775,
+    176.53
+   ],
+   "rotation_deg": 0,
+   "note": "Sense divider, bottom. With the amplifier's 1.25 Mohm input: 8.47 V at the port per volt at the input."
+  },
+  "R19": {
+   "value": "4.7R",
+   "footprint": "R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+   "mpn": "RC0805FR-074R7L",
+   "block": "Channel 2",
+   "kind": "part",
+   "position_mm": [
+    98.425,
+    176.53
+   ],
+   "rotation_deg": 0,
+   "note": "Filters the amplifier's supply, taken from the Signal Generator's isolated 3.3 V."
+  },
+  "C12": {
+   "value": "1u 16V",
+   "footprint": "C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
+   "mpn": "C0805C105K4RACTU",
+   "block": "Channel 2",
+   "kind": "part",
+   "position_mm": [
+    92.075,
+    176.53
+   ],
+   "rotation_deg": 0,
+   "note": ""
+  },
+  "C13": {
+   "value": "1u 16V",
+   "footprint": "C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
+   "mpn": "C0805C105K4RACTU",
+   "block": "Channel 2",
+   "kind": "part",
+   "position_mm": [
+    66.0,
+    176.53
+   ],
+   "rotation_deg": 0,
+   "note": ""
+  },
+  "R20": {
+   "value": "1k",
+   "footprint": "R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+   "mpn": "RC0805FR-071KL",
+   "block": "Channel 2",
+   "kind": "part",
+   "position_mm": [
+    24.13,
+    87.63
+   ],
+   "rotation_deg": 0,
+   "note": "Anti-alias filter into the Pico ADC (1k, 1 nF, 160 kHz)."
+  },
+  "C14": {
+   "value": "1n C0G",
+   "footprint": "C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
+   "mpn": "C0805C102J5GACTU",
+   "block": "Channel 2",
+   "kind": "part",
+   "position_mm": [
+    24.13,
+    82.55
+   ],
+   "rotation_deg": 0,
+   "note": ""
+  },
+  "U7": {
+   "value": "LTV-817",
+   "footprint": "DIP-4_W7.62mm",
+   "mpn": "LTV-817",
+   "block": "Channel 2",
+   "kind": "part",
+   "position_mm": [
+    75.19,
+    162.5
+   ],
+   "rotation_deg": 0,
+   "note": "Output-enable isolator (any PC817-type, DIP-4, 5 kV). Bridges the gap: pins 1-2 primary, pins 3-4 channel 2."
+  },
+  "R23": {
+   "value": "470",
+   "footprint": "R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+   "mpn": "RC0805FR-07470RL",
+   "block": "Channel 2",
+   "kind": "part",
+   "position_mm": [
+    70.5,
+    165.04
+   ],
+   "rotation_deg": 0,
+   "note": "LED current, about 4.5 mA from the Pico pin."
+  },
+  "R24": {
+   "value": "10k",
+   "footprint": "R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+   "mpn": "RC0805FR-0710KL",
+   "block": "Channel 2",
+   "kind": "part",
+   "position_mm": [
+    233.68,
+    126.0
+   ],
+   "rotation_deg": 0,
+   "note": "Holds the Howland amplifier disabled until the Pico turns the optocoupler on. Do not omit."
+  },
+  "C16": {
+   "value": "10n",
+   "footprint": "C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
+   "mpn": "C0805C103K5RACTU",
+   "block": "Channel 2",
+   "kind": "part",
+   "position_mm": [
+    233.68,
+    122.0
+   ],
+   "rotation_deg": 0,
+   "note": "Keeps noise off the enable line."
+  },
+  "J8": {
+   "value": "OUTPUT OFF CH2",
+   "footprint": "PinHeader_1x02_P2.54mm_Vertical",
+   "mpn": "",
+   "block": "Channel 2",
+   "kind": "part",
+   "position_mm": [
+    233.68,
+    131.5
+   ],
+   "rotation_deg": 0,
+   "note": "Hardware lock-out. Jumper cap fitted = channel 2 output off whatever the firmware does."
+  },
+  "H1": {
+   "value": "M3",
+   "footprint": "MountingHole_3.2mm_M3",
+   "mpn": "",
+   "block": "Mechanical",
+   "kind": "mech",
+   "position_mm": [
+    4.5,
+    4.5
+   ],
+   "rotation_deg": 0,
+   "note": ""
+  },
+  "H2": {
+   "value": "M3",
+   "footprint": "MountingHole_3.2mm_M3",
+   "mpn": "",
+   "block": "Mechanical",
+   "kind": "mech",
+   "position_mm": [
+    239.34,
+    4.5
+   ],
+   "rotation_deg": 0,
+   "note": ""
+  },
+  "H3": {
+   "value": "M3",
+   "footprint": "MountingHole_3.2mm_M3",
+   "mpn": "",
+   "block": "Mechanical",
+   "kind": "mech",
+   "position_mm": [
+    4.5,
+    175.84
+   ],
+   "rotation_deg": 0,
+   "note": ""
+  },
+  "H4": {
+   "value": "M3",
+   "footprint": "MountingHole_3.2mm_M3",
+   "mpn": "",
+   "block": "Mechanical",
+   "kind": "mech",
+   "position_mm": [
+    239.34,
+    175.84
+   ],
+   "rotation_deg": 0,
+   "note": ""
+  },
+  "H5": {
+   "value": "M3",
+   "footprint": "MountingHole_3.2mm_M3",
+   "mpn": "",
+   "block": "Mechanical",
+   "kind": "mech",
+   "position_mm": [
+    4.5,
+    80.0
+   ],
+   "rotation_deg": 0,
+   "note": ""
+  },
+  "H6": {
+   "value": "M3",
+   "footprint": "MountingHole_3.2mm_M3",
+   "mpn": "",
+   "block": "Mechanical",
+   "kind": "mech",
+   "position_mm": [
+    239.34,
+    60.0
+   ],
+   "rotation_deg": 0,
+   "note": ""
+  },
+  "H7": {
+   "value": "M3",
+   "footprint": "MountingHole_3.2mm_M3",
+   "mpn": "",
+   "block": "Mechanical",
+   "kind": "mech",
+   "position_mm": [
+    239.34,
+    140.0
+   ],
+   "rotation_deg": 0,
+   "note": ""
+  }
+ },
+ "nets": {
+  "VBAT_IN": [
+   "J1.1",
+   "F1.1"
+  ],
+  "VBAT": [
+   "F1.2",
+   "C1.1",
+   "TP1.1",
+   "M1.J1.1",
+   "M2.J1.1",
+   "M3.J1.1"
+  ],
+  "ADDR0": [
+   "U1.21",
+   "R1.1",
+   "R4.1"
+  ],
+  "ADDR1": [
+   "U1.22",
+   "R2.1",
+   "R5.1"
+  ],
+  "ADDR2": [
+   "U1.24",
+   "R3.1",
+   "R6.1"
+  ],
+  "VSYS": [
+   "D1.1",
+   "U1.39",
+   "C3.1"
+  ],
+  "I2C_SDA": [
+   "U1.9",
+   "U1.26",
+   "R7.2",
+   "J3.2"
+  ],
+  "I2C_SCL": [
+   "U1.10",
+   "U1.27",
+   "R8.2",
+   "J3.3"
+  ],
+  "SG_SCLK": [
+   "U1.4",
+   "M9.J1.4"
+  ],
+  "SG_MOSI": [
+   "U1.5",
+   "M9.J1.5"
+  ],
+  "SG_CS1": [
+   "U1.6",
+   "M9.J1.6"
+  ],
+  "SG_CS2": [
+   "U1.7",
+   "M9.J2.6"
+  ],
+  "SG_FLT1": [
+   "U1.11",
+   "M9.J1.7"
+  ],
+  "SG_FLT2": [
+   "U1.12",
+   "M9.J2.7"
+  ],
+  "3V3_LOGIC": [
+   "M3.J2.1",
+   "C2.1",
+   "TP3.1",
+   "J4.1",
+   "D1.2",
+   "M9.J1.2",
+   "M9.J2.2"
+  ],
+  "CH1_SNS": [
+   "R13.2",
+   "R14.1",
+   "U4.2"
+  ],
+  "CH1_SNS_VDD": [
+   "R15.2",
+   "C9.1",
+   "U4.1"
+  ],
+  "VSENSE1_RAW": [
+   "U4.7",
+   "R16.1"
+  ],
+  "ADC_CH1": [
+   "R16.2",
+   "C11.1",
+   "U1.31"
+  ],
+  "OUT_EN1": [
+   "U1.1",
+   "R21.1"
+  ],
+  "OUT_EN1_LED": [
+   "R21.2",
+   "U6.1"
+  ],
+  "CH1_EN": [
+   "U6.3",
+   "R22.1",
+   "C15.1",
+   "M10.J4.1",
+   "J7.1"
+  ],
+  "3V3_BB1": [
+   "M1.J2.1",
+   "U2.1",
+   "C5.1"
+  ],
+  "CH1_12V": [
+   "U2.7",
+   "C6.1",
+   "R9.1",
+   "M4.J1.1"
+  ],
+  "CH1_PRELOAD": [
+   "R9.2",
+   "R10.1"
+  ],
+  "CH1_HVB": [
+   "U2.5",
+   "C6.2",
+   "R10.2",
+   "M4.J1.2",
+   "M4.J2.2",
+   "M4.C5.2",
+   "M6.J1.2",
+   "M6.J2.3",
+   "M10.J1.3"
+  ],
+  "CH1_HVT": [
+   "M4.J2.1",
+   "M4.C5.1",
+   "M6.J1.1",
+   "M6.J2.1",
+   "M10.J1.1"
+  ],
+  "CH1_MID": [
+   "M6.J2.2",
+   "M10.J1.2",
+   "M10.J2.2",
+   "M10.J3.2",
+   "M9.J3.3",
+   "J5.2",
+   "TP4.1",
+   "R14.2",
+   "C9.2",
+   "U4.3",
+   "U4.4",
+   "R22.2",
+   "C15.2",
+   "M10.J4.2",
+   "J7.2"
+  ],
+  "CH1_CMD": [
+   "M9.J3.1",
+   "M10.J2.1"
+  ],
+  "CH1_OUT": [
+   "M10.J3.1",
+   "J5.1",
+   "R13.1"
+  ],
+  "CH1_ISO3V3": [
+   "M9.J3.2",
+   "TP5.1",
+   "R15.1",
+   "U6.4"
+  ],
+  "CH2_SNS": [
+   "R17.2",
+   "R18.1",
+   "U5.2"
+  ],
+  "CH2_SNS_VDD": [
+   "R19.2",
+   "C12.1",
+   "U5.1"
+  ],
+  "VSENSE2_RAW": [
+   "U5.7",
+   "R20.1"
+  ],
+  "ADC_CH2": [
+   "R20.2",
+   "C14.1",
+   "U1.32"
+  ],
+  "OUT_EN2": [
+   "U1.19",
+   "R23.1"
+  ],
+  "OUT_EN2_LED": [
+   "R23.2",
+   "U7.1"
+  ],
+  "CH2_EN": [
+   "U7.3",
+   "R24.1",
+   "C16.1",
+   "M11.J4.1",
+   "J8.1"
+  ],
+  "3V3_BB2": [
+   "M2.J2.1",
+   "U3.1",
+   "C7.1"
+  ],
+  "CH2_12V": [
+   "U3.7",
+   "C8.1",
+   "R11.1",
+   "M5.J1.1"
+  ],
+  "CH2_PRELOAD": [
+   "R11.2",
+   "R12.1"
+  ],
+  "CH2_HVB": [
+   "U3.5",
+   "C8.2",
+   "R12.2",
+   "M5.J1.2",
+   "M5.J2.2",
+   "M5.C5.2",
+   "M7.J1.2",
+   "M7.J2.3",
+   "M11.J1.3"
+  ],
+  "CH2_HVT": [
+   "M5.J2.1",
+   "M5.C5.1",
+   "M7.J1.1",
+   "M7.J2.1",
+   "M11.J1.1"
+  ],
+  "CH2_MID": [
+   "M7.J2.2",
+   "M11.J1.2",
+   "M11.J2.2",
+   "M11.J3.2",
+   "M9.J4.3",
+   "J6.2",
+   "TP6.1",
+   "R18.2",
+   "C12.2",
+   "U5.3",
+   "U5.4",
+   "R24.2",
+   "C16.2",
+   "M11.J4.2",
+   "J8.2"
+  ],
+  "CH2_CMD": [
+   "M9.J4.1",
+   "M11.J2.1"
+  ],
+  "CH2_OUT": [
+   "M11.J3.1",
+   "J6.1",
+   "R17.1"
+  ],
+  "CH2_ISO3V3": [
+   "M9.J4.2",
+   "TP7.1",
+   "R19.1",
+   "U7.4"
+  ],
+  "GND": [
+   "J1.2",
+   "C1.2",
+   "TP2.1",
+   "M1.J1.2",
+   "M1.J2.2",
+   "M2.J1.2",
+   "M2.J2.2",
+   "M3.J1.2",
+   "M3.J2.2",
+   "C2.2",
+   "J4.2",
+   "M9.J1.3",
+   "M9.J2.3",
+   "C3.2",
+   "C4.2",
+   "R4.2",
+   "R5.2",
+   "R6.2",
+   "J3.1",
+   "U1.3",
+   "U1.8",
+   "U1.13",
+   "U1.18",
+   "U1.23",
+   "U1.28",
+   "U1.33",
+   "U1.38",
+   "U4.5",
+   "C10.2",
+   "C11.2",
+   "U6.2",
+   "U2.2",
+   "C5.2",
+   "U5.5",
+   "C13.2",
+   "C14.2",
+   "U7.2",
+   "U3.2",
+   "C7.2"
+  ],
+  "3V3_PICO": [
+   "U1.36",
+   "C4.1",
+   "R1.2",
+   "R2.2",
+   "R3.2",
+   "R7.1",
+   "R8.1",
+   "U4.8",
+   "C10.1",
+   "U5.8",
+   "C13.1"
+  ]
+ },
+ "not_connected": [
+  "M9.J1.1",
+  "M9.J2.1",
+  "M9.J2.4",
+  "M9.J2.5",
+  "U1.2",
+  "U1.14",
+  "U1.15",
+  "U1.16",
+  "U1.17",
+  "U1.20",
+  "U1.25",
+  "U1.29",
+  "U1.30",
+  "U1.34",
+  "U1.35",
+  "U1.37",
+  "U1.40",
+  "U4.6",
+  "U5.6"
+ ]
+}

@@ -1,6 +1,6 @@
 import { type BleAdapter, NusConnection, WebBluetoothAdapter } from './ble_transport';
 import { MockBleAdapter } from './mock_adapter';
-import { type DdsStatus, parseStatusLine, stateRank, channelLabel } from './dds_status';
+import { type DdsStatus, parseStatusLine, stateRank, channelLabel, impedanceText, alertText } from './dds_status';
 
 declare global { interface Window { ddsNativeAdapter?: () => BleAdapter; } }
 
@@ -409,6 +409,8 @@ function onValue(dv: DataView): void {
     parseDdsStatus(value);
     return;
   }
+  const alert = alertText(value);
+  if (alert) { announceStudent(alert, true); log('ERR', value, bytes); return; }
   if (value.startsWith('DDS ERR')) announceStudent('Device rejected command: ' + value.slice(8), true);
   else if (value.startsWith('DDS OK')) announceStudent('Command accepted. Waiting for output status.');
   log(value.startsWith('HB#') ? 'HB' : value.startsWith('DDS ERR') ? 'ERR' : value.startsWith('DDS OK') ? 'ACK' : value.startsWith('DDS ') ? 'DDS' : 'RX', value, bytes);
@@ -638,7 +640,8 @@ function renderChannelStatuses(): void {
       `<div class="ch-cell-dot"></div>` +
       `<div class="ch-cell-st">${stale ? 'STALE' : channelLabel(d)}</div>` +
       `<div class="ch-cell-hz">${d && d.state !== 'N/A' && d.state !== 'ERR' ? `${d.freq} Hz` : ''}</div>` +
-      `<div class="ch-cell-current">${d && d.state !== 'N/A' && d.state !== 'ERR' ? `${d.current.toFixed(3)} mA` : ''}</div>`;
+      `<div class="ch-cell-current">${d && d.state !== 'N/A' && d.state !== 'ERR' ? `${d.current.toFixed(3)} mA` : ''}</div>` +
+      `<div class="ch-cell-current">${impedanceText(d)}</div>`;
     channelStatusList.appendChild(cell);
   }
 }
@@ -660,7 +663,9 @@ function parseDdsStatus(msg: string): void {
   renderStudentOverview();
   if (d.state !== 'N/A' && d.state !== 'ERR') {
     dacStatusLine.textContent =
-      `CH${d.ch}  ${d.state}  ${d.current.toFixed(3)} mA  ${d.freq} Hz${d.fault ? '  FAULT' : ''}`;
+      `CH${d.ch}  ${d.state}  ${d.current.toFixed(3)} mA  ${d.freq} Hz` +
+      `${d.vpk !== null ? `  ${d.vpk.toFixed(1)} V` : ''}${impedanceText(d) ? `  ${impedanceText(d)}` : ''}` +
+      `${d.electrode ? '  ELECTRODE DISCONNECTED' : d.fault ? '  FAULT' : ''}`;
   }
   // Sliders are setpoints: device status never moves them, except when adopting a channel's state.
   finishSync(d.ch);

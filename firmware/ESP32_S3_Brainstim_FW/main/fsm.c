@@ -40,7 +40,9 @@ bool fsm_channel_ready(uint8_t ch) {
     return ch < DDS_NUM_SLAVES && ready[ch] && fsm_commands_allowed();
 }
 void fsm_power_up(void) {
-    /* LV rails were started before bus discovery. No HV until a v2 OFF status. */
+    /* LV rails were started before bus discovery. No HV until a valid OFF status. */
+    if (!CH_HV_SWITCH_FITTED)
+        ESP_LOGW(TAG, "CH_HV_SWITCH_FITTED=0: HV rails are always live and are NOT controlled by this firmware");
     for (uint8_t ch = 0; ch < DDS_NUM_SLAVES; ++ch) {
         if (!dds_master_slave_present(dds, ch)) { (void)channel_rails_set(ch, false); continue; }
         powered[ch] = true;
@@ -98,6 +100,7 @@ void fsm_service(void) {
             /* Retry lost disable writes; never infer zero from a failed read. */
             (void)dds_master_set_enable(dds, ch, false);
         } else if (ready[ch] && (err != ESP_OK || fault)) {
+            if (err == ESP_OK) fsm_fault_notify(ch, &st); /* e.g. electrode disconnected */
             fsm_handle_event(EV_CHANNEL_FAULT);
         }
     }

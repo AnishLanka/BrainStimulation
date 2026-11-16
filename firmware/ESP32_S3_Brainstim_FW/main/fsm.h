@@ -13,3 +13,6 @@ void fsm_power_up(void);
 void fsm_service(void);
 bool fsm_commands_allowed(void);
 bool fsm_channel_ready(uint8_t ch);
+/* Called by fsm_service() the first time a polled card reports a fault. Implemented by
+ * the application (main.c sends a BLE alert); must not block. */
+void fsm_fault_notify(uint8_t ch, const dds_slave_state_t *st);

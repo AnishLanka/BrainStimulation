@@ -462,6 +462,14 @@ esp_err_t dds_master_get_status(dds_master_t      *drv,
     out_state->dummy_en = (resp.switches & DDS_SWITCH_DUMMY) != 0;
     out_state->status_valid = true;
     *out_fault = out_state->fault = resp.fault != 0;
+    out_state->fault_code = resp.fault;
+    out_state->vpeak_valid = resp.vpeak_mV[0] != DDS_VPEAK_INVALID;
+    out_state->vpeak_mV = out_state->vpeak_valid ? resp.vpeak_mV[0] : 0;
+    out_state->vpeak2_mV = resp.vpeak_mV[1];
+    /* Impedance magnitude: measured peak voltage over the applied peak current. */
+    out_state->impedance_ohm =
+        out_state->vpeak_valid && resp.current_amplitude_uA >= DDS_Z_MIN_CURRENT_UA
+            ? (uint32_t)out_state->vpeak_mV * 1000U / resp.current_amplitude_uA : 0;
     drv->slave_state[slave_idx] = *out_state;
 
     ESP_LOGD(TAG,

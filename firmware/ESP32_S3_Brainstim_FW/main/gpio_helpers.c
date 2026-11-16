@@ -4,7 +4,10 @@
 static const int lv_pins[DDS_NUM_SLAVES] = {PIN_CH1_LV_EN, PIN_CH2_LV_EN, PIN_CH3_LV_EN, PIN_CH4_LV_EN};
 static const int hv_pins[DDS_NUM_SLAVES] = {PIN_CH1_HV_DISABLE, PIN_CH2_HV_DISABLE, PIN_CH3_HV_DISABLE, PIN_CH4_HV_DISABLE};
 static bool hv_configured(uint8_t ch) { return ch < DDS_NUM_SLAVES && hv_pins[ch] >= 0; }
-bool channel_hv_available(uint8_t ch) { return CH_HV_CONTROL_CONFIRMED && hv_configured(ch); }
+bool channel_hv_available(uint8_t ch) {
+    if (!CH_HV_SWITCH_FITTED) return ch < DDS_NUM_SLAVES; /* rails always live, nothing to confirm */
+    return CH_HV_CONTROL_CONFIRMED && hv_configured(ch);
+}
 static esp_err_t init_output(int pin, int safe_level) {
     esp_err_t err = gpio_set_level(pin, safe_level); /* preload BEFORE output direction */
     if (err != ESP_OK) return err;
@@ -40,6 +43,7 @@ esp_err_t channel_rails_init(void) {
 }
 esp_err_t channel_hv_set(uint8_t ch, bool enable) {
     if (ch >= DDS_NUM_SLAVES) return ESP_ERR_INVALID_ARG;
+    if (!CH_HV_SWITCH_FITTED) return ESP_OK; /* no switch on this board: nothing to drive */
     if (!hv_configured(ch)) return enable ? ESP_ERR_INVALID_STATE : ESP_OK;
     if (enable && !channel_hv_available(ch)) return ESP_ERR_INVALID_STATE;
     return gpio_set_level(hv_pins[ch], enable ? !CH_HV_OFF_LEVEL : CH_HV_OFF_LEVEL);

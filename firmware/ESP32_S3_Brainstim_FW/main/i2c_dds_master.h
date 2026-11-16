@@ -22,6 +22,11 @@ typedef struct {
     uint16_t current_amplitude_uA; /* conservative applied current, rounded UP */
     dds_output_state_t output_state;
     bool out_en, dummy_en, status_valid, fault;
+    uint8_t fault_code;        /* raw fault bits from the card (DDS_FAULT_*) */
+    bool vpeak_valid;          /* electrode-voltage sense is alive */
+    uint16_t vpeak_mV;         /* electrode peak voltage of the streamed channel */
+    uint16_t vpeak2_mV;        /* the card's second channel (not streamed yet), 0xFFFF = no signal */
+    uint32_t impedance_ohm;    /* vpeak / applied current; 0 = unknown */
 } dds_slave_state_t;
 typedef struct __attribute__((packed)) {
     uint8_t cmd;
@@ -29,15 +34,17 @@ typedef struct __attribute__((packed)) {
     uint16_t amplitude_uA;
     uint8_t waveform, enabled;
 } dds_set_all_pkt_t;
-/* GET_STATUS v2, 15 bytes, little-endian; see docs/phase1.md.
- * Legacy 9-byte replies MUST NOT be used to authorize HV or power-off. */
+/* GET_STATUS v3, 19 bytes, little-endian; see docs/phase1.md.
+ * Older replies (9-byte, 15-byte v2) MUST NOT be used to authorize HV or power-off. */
 typedef struct __attribute__((packed)) {
     uint32_t freq_mHz;
     uint16_t amplitude_uA;
     uint8_t waveform, enabled, fault;
     uint8_t version, output_state;
     uint16_t current_amplitude_uA;
-    uint8_t switches, magic;
+    uint8_t switches;
+    uint16_t vpeak_mV[2];
+    uint8_t magic;
 } dds_status_pkt_t;
 _Static_assert(sizeof(dds_status_pkt_t) == DDS_STATUS_BYTES, "Status wire size");
 _Static_assert(sizeof(dds_set_all_pkt_t) == 9, "Command wire size");

@@ -1,0 +1,1 @@
+(fp_lib_table (version 7) (lib (name "Motherboard") (type "KiCad") (uri "${KIPRJMOD}/Motherboard.pretty") (options "") (descr "Motherboard project footprints")))

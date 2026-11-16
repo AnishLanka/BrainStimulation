@@ -1,0 +1,485 @@
+{
+ "title": "Howland Pump Rev B - netlist",
+ "date": "2026-11-11",
+ "source": "gen/design.py",
+ "board_outline_mm": [
+  56.0,
+  70.0
+ ],
+ "parts": {
+  "U1": {
+   "value": "OPA462IDDA",
+   "footprint": "TI_SO-PowerPAD-8",
+   "mpn": "OPA462IDDA",
+   "block": "Amplifier",
+   "kind": "part",
+   "position_mm": [
+    41.91,
+    33.655
+   ],
+   "rotation_deg": 0,
+   "note": "TI DDA0008B land pattern. Thermal pad is tied to -40 V, as the datasheet requires."
+  },
+  "C1": {
+   "value": "30p C0G",
+   "footprint": "C_1206_3216Metric",
+   "mpn": "",
+   "block": "Amplifier",
+   "kind": "part",
+   "position_mm": [
+    45.52,
+    23.02
+   ],
+   "rotation_deg": 90,
+   "note": "E/D pin noise filter, per the OPA462 datasheet."
+  },
+  "C2": {
+   "value": "100n 100V",
+   "footprint": "C_1206_3216Metric",
+   "mpn": "",
+   "block": "Amplifier",
+   "kind": "part",
+   "position_mm": [
+    10.795,
+    45.05
+   ],
+   "rotation_deg": 90,
+   "note": ""
+  },
+  "C3": {
+   "value": "100n 100V",
+   "footprint": "C_1206_3216Metric",
+   "mpn": "",
+   "block": "Amplifier",
+   "kind": "part",
+   "position_mm": [
+    24.765,
+    42.05
+   ],
+   "rotation_deg": 90,
+   "note": ""
+  },
+  "C5": {
+   "value": "1u 100V",
+   "footprint": "C_1206_3216Metric",
+   "mpn": "",
+   "block": "Amplifier",
+   "kind": "part",
+   "position_mm": [
+    47.9,
+    29.3
+   ],
+   "rotation_deg": 0,
+   "note": "New in Rev B: +40 V bypass next to the op amp."
+  },
+  "C6": {
+   "value": "1u 100V",
+   "footprint": "C_1206_3216Metric",
+   "mpn": "",
+   "block": "Amplifier",
+   "kind": "part",
+   "position_mm": [
+    35.0,
+    37.6
+   ],
+   "rotation_deg": 0,
+   "note": "New in Rev B: -40 V bypass next to the op amp."
+  },
+  "R5": {
+   "value": "100k 0.1%",
+   "footprint": "R_1206_3216Metric",
+   "mpn": "TNPW1206100KBEEA",
+   "block": "Amplifier",
+   "kind": "part",
+   "position_mm": [
+    51.56,
+    38.52
+   ],
+   "rotation_deg": 0,
+   "note": ""
+  },
+  "R6": {
+   "value": "100k 0.1%",
+   "footprint": "R_1206_3216Metric",
+   "mpn": "TNPW1206100KBEEA",
+   "block": "Amplifier",
+   "kind": "part",
+   "position_mm": [
+    48.52,
+    56.02
+   ],
+   "rotation_deg": 0,
+   "note": ""
+  },
+  "C4": {
+   "value": "10p C0G",
+   "footprint": "C_1206_3216Metric",
+   "mpn": "",
+   "block": "Amplifier",
+   "kind": "part",
+   "position_mm": [
+    51.56,
+    41.6
+   ],
+   "rotation_deg": 0,
+   "note": "New in Rev B: feedback compensation across R5. Tune 4.7-22 pF on the bench."
+  },
+  "J4": {
+   "value": "ENABLE",
+   "footprint": "PinHeader_1x02_P2.54mm_Vertical",
+   "mpn": "",
+   "block": "Amplifier",
+   "kind": "part",
+   "position_mm": [
+    36.195,
+    26.035
+   ],
+   "rotation_deg": 90,
+   "note": "New in Rev B. Open = amplifier on. Jumper cap fitted = output disabled (about 160 kohm)."
+  },
+  "J2": {
+   "value": "CMD IN",
+   "footprint": "PinHeader_1x02_P2.54mm_Vertical",
+   "mpn": "",
+   "block": "Input and feedback",
+   "kind": "part",
+   "position_mm": [
+    5.03,
+    38.02
+   ],
+   "rotation_deg": 0,
+   "note": "Same position as Rev A."
+  },
+  "R1": {
+   "value": "100k 0.1%",
+   "footprint": "R_1206_3216Metric",
+   "mpn": "TNPW1206100KBEEA",
+   "block": "Input and feedback",
+   "kind": "part",
+   "position_mm": [
+    5.03,
+    31.52
+   ],
+   "rotation_deg": 90,
+   "note": ""
+  },
+  "R12": {
+   "value": "30k",
+   "footprint": "R_1206_3216Metric",
+   "mpn": "",
+   "block": "Input and feedback",
+   "kind": "part",
+   "position_mm": [
+    5.03,
+    25.56
+   ],
+   "rotation_deg": 90,
+   "note": ""
+  },
+  "RV1": {
+   "value": "10k 25-turn",
+   "footprint": "Potentiometer_Bourns_3296W_Vertical",
+   "mpn": "3296W-1-103LF",
+   "block": "Input and feedback",
+   "kind": "part",
+   "position_mm": [
+    20.0,
+    27.0
+   ],
+   "rotation_deg": 0,
+   "note": "New in Rev B: balance trimmer. Adjust until the current is the same into 2 kohm and 5 kohm."
+  },
+  "R11": {
+   "value": "18k",
+   "footprint": "R_1206_3216Metric",
+   "mpn": "",
+   "block": "Input and feedback",
+   "kind": "part",
+   "position_mm": [
+    6.53,
+    19.52
+   ],
+   "rotation_deg": 0,
+   "note": "Was 20k in Rev A."
+  },
+  "R10": {
+   "value": "9.1k",
+   "footprint": "R_1206_3216Metric",
+   "mpn": "",
+   "block": "Input and feedback",
+   "kind": "part",
+   "position_mm": [
+    12.03,
+    19.02
+   ],
+   "rotation_deg": 0,
+   "note": ""
+  },
+  "R9": {
+   "value": "9.1k",
+   "footprint": "R_1206_3216Metric",
+   "mpn": "",
+   "block": "Input and feedback",
+   "kind": "part",
+   "position_mm": [
+    18.02,
+    19.02
+   ],
+   "rotation_deg": 0,
+   "note": ""
+  },
+  "R8": {
+   "value": "9.1k",
+   "footprint": "R_1206_3216Metric",
+   "mpn": "",
+   "block": "Input and feedback",
+   "kind": "part",
+   "position_mm": [
+    23.02,
+    19.02
+   ],
+   "rotation_deg": 0,
+   "note": ""
+  },
+  "R7": {
+   "value": "9.1k",
+   "footprint": "R_1206_3216Metric",
+   "mpn": "",
+   "block": "Input and feedback",
+   "kind": "part",
+   "position_mm": [
+    28.02,
+    19.02
+   ],
+   "rotation_deg": 0,
+   "note": ""
+  },
+  "R2": {
+   "value": "9.1k",
+   "footprint": "R_1206_3216Metric",
+   "mpn": "",
+   "block": "Input and feedback",
+   "kind": "part",
+   "position_mm": [
+    34.52,
+    19.02
+   ],
+   "rotation_deg": 0,
+   "note": ""
+  },
+  "R13": {
+   "value": "330",
+   "footprint": "R_1206_3216Metric",
+   "mpn": "",
+   "block": "Output",
+   "kind": "part",
+   "position_mm": [
+    51.52,
+    27.49
+   ],
+   "rotation_deg": 270,
+   "note": "Was 300 in Rev A."
+  },
+  "R4": {
+   "value": "330",
+   "footprint": "R_1206_3216Metric",
+   "mpn": "",
+   "block": "Output",
+   "kind": "part",
+   "position_mm": [
+    51.52,
+    20.52
+   ],
+   "rotation_deg": 270,
+   "note": "Was 200 in Rev A."
+  },
+  "Rload1": {
+   "value": "2k DNP",
+   "footprint": "R_1206_3216Metric",
+   "mpn": "",
+   "block": "Output",
+   "kind": "part",
+   "position_mm": [
+    40.52,
+    20.52
+   ],
+   "rotation_deg": 90,
+   "note": "Bench test load only. Do not populate."
+  },
+  "J3": {
+   "value": "OUT",
+   "footprint": "PinHeader_1x02_P2.54mm_Vertical",
+   "mpn": "",
+   "block": "Output",
+   "kind": "part",
+   "position_mm": [
+    40.0,
+    8.0
+   ],
+   "rotation_deg": 90,
+   "note": "New in Rev B: output connector."
+  },
+  "J1": {
+   "value": "RAILS",
+   "footprint": "PinHeader_1x03_P2.54mm_Vertical",
+   "mpn": "",
+   "block": "Power",
+   "kind": "part",
+   "position_mm": [
+    17.52,
+    46.13
+   ],
+   "rotation_deg": 180,
+   "note": "Same position as Rev A."
+  },
+  "H1": {
+   "value": "M3",
+   "footprint": "MountingHole_3.2mm_M3",
+   "mpn": "",
+   "block": "Mechanical",
+   "kind": "mech",
+   "position_mm": [
+    4,
+    4
+   ],
+   "rotation_deg": 0,
+   "note": ""
+  },
+  "H2": {
+   "value": "M3",
+   "footprint": "MountingHole_3.2mm_M3",
+   "mpn": "",
+   "block": "Mechanical",
+   "kind": "mech",
+   "position_mm": [
+    52.0,
+    4
+   ],
+   "rotation_deg": 0,
+   "note": ""
+  },
+  "H3": {
+   "value": "M3",
+   "footprint": "MountingHole_3.2mm_M3",
+   "mpn": "",
+   "block": "Mechanical",
+   "kind": "mech",
+   "position_mm": [
+    4,
+    66.0
+   ],
+   "rotation_deg": 0,
+   "note": ""
+  },
+  "H4": {
+   "value": "M3",
+   "footprint": "MountingHole_3.2mm_M3",
+   "mpn": "",
+   "block": "Mechanical",
+   "kind": "mech",
+   "position_mm": [
+    52.0,
+    66.0
+   ],
+   "rotation_deg": 0,
+   "note": ""
+  }
+ },
+ "nets": {
+  "+40": [
+   "J1.1",
+   "U1.7",
+   "C2.1",
+   "C5.1"
+  ],
+  "-40": [
+   "J1.3",
+   "U1.4",
+   "U1.9",
+   "C3.2",
+   "C6.2"
+  ],
+  "MID": [
+   "J1.2",
+   "J2.2",
+   "J3.2",
+   "J4.2",
+   "R6.1",
+   "Rload1.1",
+   "U1.1",
+   "C1.2",
+   "C2.2",
+   "C3.1",
+   "C5.2",
+   "C6.1"
+  ],
+  "CMD": [
+   "J2.1",
+   "R1.1"
+  ],
+  "VP": [
+   "R1.2",
+   "R12.1",
+   "U1.3"
+  ],
+  "VN": [
+   "R5.1",
+   "R6.2",
+   "U1.2",
+   "C4.1"
+  ],
+  "AMP_OUT": [
+   "U1.6",
+   "R5.2",
+   "R13.2",
+   "C4.2"
+  ],
+  "SENSE_MID": [
+   "R13.1",
+   "R4.2"
+  ],
+  "OUT": [
+   "R4.1",
+   "R2.2",
+   "Rload1.2",
+   "J3.1"
+  ],
+  "FB1": [
+   "R2.1",
+   "R7.2"
+  ],
+  "FB2": [
+   "R7.1",
+   "R8.2"
+  ],
+  "FB3": [
+   "R8.1",
+   "R9.2"
+  ],
+  "FB4": [
+   "R9.1",
+   "R10.2"
+  ],
+  "FB5": [
+   "R10.1",
+   "R11.2"
+  ],
+  "FB6": [
+   "R11.1",
+   "RV1.3",
+   "RV1.2"
+  ],
+  "FB7": [
+   "RV1.1",
+   "R12.2"
+  ],
+  "E_D": [
+   "U1.8",
+   "C1.1",
+   "J4.1"
+  ]
+ },
+ "not_connected": [
+  "U1.5"
+ ]
+}

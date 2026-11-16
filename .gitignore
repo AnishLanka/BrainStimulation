@@ -4,5 +4,9 @@
 firmware/RP2040_DDS_FW/build/
 firmware/RP2040_DDS_FW/build-*/
 firmware/ESP32_S3_Brainstim_FW/build/
+firmware/ESP32_S3_Brainstim_FW/build-*/
 firmware/ESP32_S3_Brainstim_FW/sdkconfig.old
 node_modules/
+
+# Python cache from tools/kicad_gen and the boards' gen/ folders
+__pycache__/

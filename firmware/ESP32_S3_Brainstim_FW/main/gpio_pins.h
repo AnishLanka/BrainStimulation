@@ -10,9 +10,13 @@
 #define DDS_SLAVE_BASE_ADDR         0x50
 #define DDS_I2C_SPEED_HZ            100000
 #define DDS_I2C_TIMEOUT_MS          50
-#define DDS_STATUS_VERSION         2U
+#define DDS_STATUS_VERSION         3U   /* v3: adds electrode peak voltages */
 #define DDS_STATUS_MAGIC           0xA5U
-#define DDS_STATUS_BYTES           15U
+#define DDS_STATUS_BYTES           19U
+#define DDS_FAULT_ELECTRODE        0x10U /* electrode off, or load too high for the voltage limit */
+#define DDS_FAULT_SENSE            0x20U /* electrode-voltage sense has no signal */
+#define DDS_VPEAK_INVALID          0xFFFFU
+#define DDS_Z_MIN_CURRENT_UA       100U  /* impedance is not reported below this current */
 #define DDS_SWITCH_OUT             0x01U
 #define DDS_SWITCH_DUMMY            0x02U
 #define DDS_SERVICE_MS             250U
@@ -35,6 +39,13 @@
 #define PIN_CH4_HV_DISABLE          (-1)
 #define CH_HV_OFF_LEVEL              1
 #define CH_HV_CONTROL_CONFIRMED      0
+/* Motherboard Rev B has NO high-voltage switch: each channel's +/-40 V rails are live
+ * whenever the battery is connected, and the ESP32 cannot turn them off.
+ *   1 (default): a confirmed HV-disable pin is required, otherwise stimulation is refused.
+ *   0: for Motherboard Rev B only. HV is treated as always on; the firmware no longer
+ *      gates it. Output is then held off only by the Pico (DAC at mid-scale, ramped
+ *      amplitude, electrode fault) and by the Howland J4 jumper. Use dummy loads. */
+#define CH_HV_SWITCH_FITTED          1
 
 #if !defined(__cplusplus)
 _Static_assert(DDS_MAX_AMPLITUDE_UA == 5000U, "Phase 1 current limit");

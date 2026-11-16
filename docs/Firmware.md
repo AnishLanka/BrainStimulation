@@ -76,7 +76,7 @@ restarted. Anything without a `DDS ` prefix is echoed back (`ECHO: …`).
 
 ## ESP32 ↔ RP2040 I2C PROTOCOL (v2)
 
-100 kHz, addresses `0x50`–`0x53` (RP2040 reads its address from GPIO 26–28).
+100 kHz, addresses `0x50`–`0x53` (the Pico reads its address from GPIO 16–18).
 
 | ID | Command | Payload |
 |---|---|---|
@@ -85,7 +85,7 @@ restarted. Anything without a `DDS ` prefix is echoed back (`ECHO: …`).
 | `0x03` | SET_AMPLITUDE | peak µA |
 | `0x04` | SET_ENABLE | 0/1 |
 | `0x05` | SET_ALL | 9 bytes total incl. command |
-| `0x06` | GET_STATUS | repeated START, read **15 bytes** (below) |
+| `0x06` | GET_STATUS | repeated START, read **19 bytes** (below) |
 | `0xFF` | RESET | ramp down; clears latched fault once OFF |
 
 GET_STATUS reply, little-endian:
@@ -96,14 +96,56 @@ GET_STATUS reply, little-endian:
 | 4 | 2 | requested amplitude, µA |
 | 6 | 1 | waveform |
 | 7 | 1 | enable intent |
-| 8 | 1 | faults: 1 comm timeout, 2 stream, 4 watchdog reboot, 8 isolated supply EN/FLT (new 2026-10-30; the ESP32 already treats any nonzero byte as a fault) |
-| 9 | 1 | protocol version = 2 |
+| 8 | 1 | faults: 1 comm timeout, 2 stream, 4 watchdog reboot, 8 isolated supply EN/FLT, 16 electrode disconnected / over-voltage, 32 electrode-voltage sense has no signal (16 and 32 new 2026-11-13; the ESP32 treats any nonzero byte as a fault) |
+| 9 | 1 | protocol version = 3 |
 | 10 | 1 | state: 0 OFF, 1 PRECHARGE, 2 CONNECT, 3 RAMP_UP, 4 ACTIVE, 5 RAMP_DOWN, 6 DISCONNECT |
 | 11 | 2 | applied amplitude, µA (rounded up) |
 | 13 | 1 | bit 0 OUT_EN, bit 1 DUMMY_EN |
-| 14 | 1 | marker `0xA5` |
+| 14 | 2 | electrode peak voltage, mV, streamed channel (`0xFFFF` = sense has no signal) |
+| 16 | 2 | electrode peak voltage, mV, of the board's other channel |
+| 18 | 1 | marker `0xA5` |
 
 The ESP32 rejects other versions/markers. **Both firmwares must be updated together.**
+
+## TWO CHANNELS PER PICO (added 2026-11-13)
+
+One Signal Generator board has two DACs on one SPI bus, so one Pico drives both:
+
+- **Stream.** The DMA buffer is interleaved (channel 0, channel 1, …) and the timer runs at
+  625 kHz, so each channel still gets 312.5 kS/s. One PIO program frames each 16-bit word
+  with the right chip-select (GP4, then GP5). The two channels' samples are 1.6 µs apart.
+- **Independence.** Each channel has its own request, ramp, state machine, faults and
+  electrode monitor (`channel_t` in `main.c`). They share only the SPI stream and watchdog:
+  a stream failure or watchdog reset stops both.
+- **Addressing.** The Pico is two I2C slaves on the same bus: channel 0 on I2C1 (GP6/7) at
+  the board address, channel 1 on I2C0 (GP20/21) at the board address + 1. Boards sit at
+  0x50 and 0x52, so the ESP32 sees four cards at 0x50–0x53 exactly as before and needed no
+  change. Address link A0 is ignored.
+- **Risk to check first on the bench.** If the PIO ever miscounts SCLK edges, the two
+  channels' words swap chip-selects. Scope both CS lines against SCLK before connecting loads.
+
+## ELECTRODE SENSE (added 2026-11-13, needs Motherboard Rev B)
+
+The motherboard gives the Pico each channel's electrode voltage on ADC0 / ADC1
+(`ADC volts = 1.44 + 0.0236 × electrode volts`). `vsense_hw.c` captures 1024 samples per
+channel at 250 kS/s (4.1 ms) by DMA; `vsense.c` turns a capture into a peak voltage.
+
+- **Disconnect alert.** While the streamed channel is ramping up or active with at least
+  0.1 mA applied, a peak above 31 V for 12 captures in a row (about 60 ms) latches fault
+  bit 16. The card ramps down at the normal 0.095 mA/s and stays off until RESET. The
+  ESP32 sends `ALERT S<n> ELECTRODE VPK=<volts> CODE=16` over BLE and the web/phone app
+  shows "electrode disconnected". The same rule enforces the 30 V port limit: a load too
+  large for the commanded current trips it as well.
+- **Impedance.** The ESP32 reports `Z = peak voltage ÷ applied peak current` in each
+  status line (`... VPK=12.35 Z=2469`), shown in the app as kΩ. `Z=0` means unknown
+  (under 0.1 mA, or no sense signal). It is a magnitude only, and it trusts the Howland
+  for the current, so it is only as good as the Howland's trim. No phase yet.
+- **Dead sense circuit.** If the isolation amplifier has no supply its output sits near
+  0.16 V; the Pico reports `0xFFFF` and, while driving, latches fault bit 32
+  (`VSENSE_REQUIRED` in `dds_state.h` turns that off for a board without the amplifier).
+
+Limits: thresholds (31 V, 60 ms, 0.1 mA) are first guesses to tune on the bench; the
+check cannot see an open electrode below 0.1 mA.
 
 ## SAFETY SEQUENCING
 
@@ -128,6 +170,12 @@ to code 0 = −VREF, so the boot midpoint write is **not** a startup inhibit.
 
 ## PIN MAPS
 
+Motherboard Rev B (`boards/Motherboard/README.md`, 2026-11-11) wires the Pico 2 W exactly as
+in the table below (GP2–GP9, I2C on GP6/GP7, address on GP16–18) and brings I2C out on a
+3-pin header for the ESP32 dev kit, which stays off the board. OUT_EN (GP0, and GP14 for
+the second channel) drives the motherboard's enable optocoupler since 2026-11-13: high =
+Howland amplifier on, low or floating = output stage off. DUMMY_EN (GP1 / GP15) is not connected. Board addresses are 0x50 and 0x52. No firmware change is needed for it.
+
 **ESP32-S3-DevKitC-1-N8R8** (`main/gpio_pins.h`, `pin_map_final.txt`)
 
 | Function | GPIO | Notes |
@@ -147,12 +195,14 @@ MCU pins symbolic, so the harness wiring must follow this table)
 |---|---|---|---|
 | DAC SPI SCK / MOSI | 2 / 3 | J1.04+J2.04 / J1.05+J2.05 | shared bus, mode 0, 15.625 MHz actual |
 | DAC CS, channel 1 | 4 | J1.06 `SPI_CS_SYS` | streamed; CS framed by PIO, 16 bits per sample |
-| DAC CS, channel 2 | 5 | J2.06 `SPI_CS_SYS_2` | midpoint at boot, then held high |
+| DAC CS, channel 2 | 5 | J2.06 `SPI_CS_SYS_2` | streamed, interleaved with channel 1; CS framed by the same PIO program |
 | EN/FLT, channel 1 | 8 | J1.07 `FAULT_TO_PICO` | input only, 10 kΩ pull-up on board, low = fault |
-| EN/FLT, channel 2 | 9 | J2.07 `FAULT_TO_PICO_2` | input only, not yet evaluated |
-| I2C SDA / SCL | 6 / 7 | — | slave to ESP32, 100 kHz |
-| Address select | 26, 27, 28 | — | → 0x50 + n |
-| OUT_EN / DUMMY_EN | 0 / 1 | — | **TODO** not on the signal board; confirm switch wiring |
+| EN/FLT, channel 2 | 9 | J2.07 `FAULT_TO_PICO_2` | input only, low = fault |
+| I2C SDA / SCL, channel 0 | 6 / 7 (I2C1) | — | slave to ESP32, 100 kHz, at the board address |
+| I2C SDA / SCL, channel 1 | 20 / 21 (I2C0) | — | second slave on the same two wires, at the board address + 1 |
+| Address select | 16, 17, 18 | — | → 0x50 + n. Moved from 26–28 on 2026-11-13 |
+| Electrode voltage sense | 26, 27 (ADC0, ADC1) | — | From the motherboard's AMC1350s: ADC volts = 1.44 + 0.0236 × electrode volts. See ELECTRODE SENSE |
+| OUT_EN / DUMMY_EN | 0 / 1 (channel 2: 14 / 15) | — | OUT_EN → motherboard enable optocoupler → OPA462 E/D (high = on). DUMMY_EN: **TODO**, nothing behind it |
 | Reserved | 23, 24, 25, 29 | — | CYW43 radio; `_Static_assert` rejects them |
 
 ## BUILD AND TEST
@@ -188,6 +238,10 @@ load the RP2040 sources from `../RP2040_DDS_FW`. Build directories are git-ignor
 
 1. **Assign HV disable pins** and confirm polarity in `main/gpio_pins.h`, then set
    `CH_HV_CONTROL_CONFIRMED 1`. Stimulation is refused until this is done.
+   **Motherboard Rev B has no HV switch**, so there are no pins to assign. For that
+   board set `CH_HV_SWITCH_FITTED 0` in `main/gpio_pins.h` (added 2026-11-13, default 1).
+   The firmware then treats the ±40 V rails as always live and stops gating them; the
+   output is held off only by the Pico and the Howland J4 jumper. Dummy loads only.
 2. **Output switching does not match Rev C hardware.** There is no PhotoMOS;
    per `docs/RevC_Release/Integration_Guide.html` the external load is
    disconnected by the monitor core's two-pole relay, controlled through the
@@ -205,11 +259,8 @@ load the RP2040 sources from `../RP2040_DDS_FW`. Build directories are git-ignor
    - Build with the Pico SDK for `pico2_w` and re-run `node tests/run_phase1.mjs`.
    - Scope CS/SCLK/MOSI at the DAC pins after the ISOW7741: 16 bits per CS-low,
      CS high ≥ 30 ns, data valid on rising SCLK.
-   - Second channel: the integration guide's first build is "1 SignalGen board,
-     use one of its 2 channels" (channel 1 = J1/J3), so parking J2/J4 at
-     midpoint is correct for now. The four-channel build is two boards; decide
-     then whether one Pico 2 W streams both channels of a board or each channel
-     keeps its own card.
+   - Second channel: done 2026-11-13. One Pico 2 W streams both channels of a
+     board; see "TWO CHANNELS PER PICO". Scope both chip-selects before loads.
    - Pin map: the guide states the controller's GPIO selection is ours, so the
      table above is the assignment; wire the harness to it. The ADC board's own
      Pico (GP0–GP9 fixed by that design) is a different device.

@@ -66,11 +66,17 @@ boards/
   Rail_Splitter/         RailSplitter_Prototype_JLCPCB.zip, RailSplitter_FINAL_ASSEMBLY_BOM.csv
     kicad/Anish_Work/      RailSplitter_Electrical_Draft.kicad_pro (Rev C project)
                            AmplifierCircuit_MYCHANGES.kicad_sch (working changes)
-  Howland_Pump/          HowlandPump_JLCPCB.zip, Howland_Read_Only_Calculation.json
-    kicad/Anish_Work/      HowlandPump-AnishWork.kicad_pro (current, Oct 2)
+  Howland_Pump/          HowlandPump_JLCPCB.zip, Howland_Read_Only_Calculation.json (Rev A),
+                         HowlandPump_RevB_JLCPCB.zip, HowlandPump_RevB_README.md, PDFs, BOM (Rev B)
+    kicad/Anish_Work/      HowlandPump-AnishWork.kicad_pro (Rev A, Oct 2)
                            older_versions/ (FINAL + Backout, Sep 30)
+    kicad/Peter_Work/      HowlandPump_RevB.kicad_pro, generated from gen/design.py
   Signal_Generator/      SignalGen_Prototype_RevC_JLCPCB.zip, FIRMWARE_COMPATIBILITY.txt
     kicad/Peter_Work/      SignalGen_Electrical_Draft.kicad_pro (Rev C project)
+  Motherboard/           Rev B, the 2-channel integrator every other board mounts on:
+                         Motherboard_RevB_JLCPCB.zip, README.md, schematic and assembly PDFs, BOM, netlist
+    kicad/Peter_Work/      Motherboard_RevB.kicad_pro, generated from gen/design.py
+    older_versions/        RevA_controller/ (superseded controller-only board)
   Shared/                Boards not assigned to a single owner
     Channel_ADC_Interface_RevC/   kicad/Peter_Work/Channel_ADC_Interface_RevC.kicad_pro
     Channel_Monitor_C1/           kicad/Peter_Work/Channel_Monitor_C1.kicad_pro
@@ -83,6 +89,10 @@ docs/
                                     READ_ME_FIRST.txt, Integration_Guide.html,
                                     Wiring_Map.json, Release_Checks.json, SHA256SUMS.json,
                                     Existing_Power_Review, Legacy_Power_Assembly/
+tools/
+  kicad_gen/                        Scripts that turn a board's gen/design.py into a KiCad schematic,
+                                    routed PCB and release files (build.sh, export.sh). Used by the
+                                    Motherboard and Howland Rev B. Needs KiCad 10.
 firmware/                         Peter Zhao
   ESP32_S3_Brainstim_FW/            ESP32-S3 main controller (ESP-IDF 5.4): BLE control,
                                     4-channel FSM, OLED, battery/ADC; web/ BLE test UI;
@@ -108,6 +118,8 @@ those links and checksums to line up.
 | Rail Splitter | Anish | Yes | **Open** — could not bring input to full voltage; op amp possibly damaged. Split appeared even. |
 | Howland Pump | Pyth (design) / Anish (schematic + PCB) | Yes | **Fail** — measured 96 V peak-to-peak; LTspice simulation works. Not yet debugged. |
 | Signal Generator RevC | Peter | Yes | Fixes applied (below); expected ±3.3 V output. |
+| Motherboard Rev B | Peter | — | New — 2-channel integrator: the power boards, Howland boards, Signal Generator and a Pico 2 W mount on it. KiCad ERC/DRC pass; not ordered. See `boards/Motherboard/README.md`. |
+| Howland Pump Rev B | Peter (from Anish's Rev A) | — | New — adds balance trimmer, output connector, 5 mA full scale, enable header. KiCad ERC/DRC pass; not ordered. See `boards/Howland_Pump/HowlandPump_RevB_README.md`. |
 | Monitor Power C1 | Shared | — | New in Rev C — one local supply per channel. |
 | Channel Monitor C1 | Shared | — | New in Rev C — external sensing/relay board. |
 | Channel ADC Interface RevC | Shared | — | New in Rev C — isolated simultaneous I/V sampler per channel. |
@@ -154,7 +166,7 @@ Written by Peter Zhao.
 Full documentation: [`docs/Firmware.md`](docs/Firmware.md) — architecture, BLE
 commands, I2C protocol, pin maps, safety sequencing, build/test and TODOs.
 
-Two projects that must be updated together — they share the 15-byte GET_STATUS v2
+Two projects that must be updated together — they share the 19-byte GET_STATUS v3
 I2C protocol. Detailed handoff: `firmware/ESP32_S3_Brainstim_FW/docs/phase1.md`.
 Keep both folders side by side: the host tests find the RP2040 code at
 `../RP2040_DDS_FW`.
@@ -175,6 +187,8 @@ GPIO assignments and polarity are confirmed in `main/gpio_pins.h`.
 2 layers; FR4; nominal 0.4 mm; 1 oz copper; ENIG; green mask; white silk;
 tented vias. Follow the per-board README. These files do not order assembled
 PCBs or purchase components. Support these thin boards during assembly.
+Exception: the Motherboard and Howland Rev B are 1.6 mm. Boards that mount on the
+Motherboard stand on their pins, so order new copies of those at 1.6 mm as well.
 
 ## CHECKS
 
@@ -196,6 +210,12 @@ geometry, not powered performance.
 6. Firmware/hardware DAC mismatch — **resolved 2026-10-30**: the next build targets
    the **DAC8830 on a Pico 2 W**, and `firmware/RP2040_DDS_FW` was retargeted
    accordingly (16-bit mode-0 frames, PIO CS framing, Rev C pin map, EN/FLT fault
-   bit). Still open: compile with the Pico SDK, re-run the host tests, scope the
-   DAC interface, and decide how the board's second channel is driven
+   bit). The second channel is now streamed too (2026-11-13, two channels per Pico).
+   Still open: compile with the Pico SDK and scope the DAC interface
    (`boards/Signal_Generator/FIRMWARE_COMPATIBILITY.txt`, `docs/Firmware.md`).
+7. Howland cause found on paper (2026-11-11), not yet confirmed on the bench: the Rev A
+   feedback chain is 95.5 kΩ where balance needs 99.5 kΩ, so it latches rail to rail
+   without a load. Retest with 2 kΩ on the output. Rev B fixes it with a trimmer.
+8. Motherboard Rev B (2026-11-11) needs three Buck-Boost boards per two channels and
+   does not include an output inhibit, disconnect sensing, or a charger. See "What this
+   board does not solve" in `boards/Motherboard/README.md`.

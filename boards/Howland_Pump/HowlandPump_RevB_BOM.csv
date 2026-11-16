@@ -1,0 +1,18 @@
+Qty,References,Value,Footprint,MPN (example - verify before ordering),Notes
+1,U1,OPA462IDDA / OPA462IDDA,TI_SO-PowerPAD-8,OPA462IDDA,Solder the thermal pad
+1,C1,30p C0G,C_1206_3216Metric,,
+2,C2 C3,100n 100V,C_1206_3216Metric,,
+2,C5 C6,1u 100V,C_1206_3216Metric,,
+3,R5 R6 R1,100k 0.1%,R_1206_3216Metric,TNPW1206100KBEEA,
+1,C4,10p C0G,C_1206_3216Metric,,
+1,J4,HDR_EN / ENABLE,PinHeader_1x02_P2.54mm_Vertical,,"2.54 mm male pin header, top side"
+1,J2,HDR_CMD / CMD IN,PinHeader_1x02_P2.54mm_Vertical,,2.54 mm male pin header
+1,R12,30k,R_1206_3216Metric,,
+1,RV1,R_Potentiometer_Trim / 10k 25-turn,Potentiometer_Bourns_3296W_Vertical,3296W-1-103LF,
+1,R11,18k,R_1206_3216Metric,,
+5,R10 R9 R8 R7 R2,9.1k,R_1206_3216Metric,,
+2,R13 R4,330,R_1206_3216Metric,,
+1,Rload1,2k DNP,R_1206_3216Metric,,
+1,J3,HDR_OUT / OUT,PinHeader_1x02_P2.54mm_Vertical,,2.54 mm male pin header
+1,J1,HDR_RAILS / RAILS,PinHeader_1x03_P2.54mm_Vertical,,2.54 mm male pin header
+1,(J4),2.54 mm jumper cap,,,Fit to disable the output while wiring

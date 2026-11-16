@@ -29,9 +29,14 @@
  * 20 MHz request; the DAC allows 50 MHz and the ISOW7741 100 Mbps. */
 #define SPI_BAUD_HZ 20000000UL
 #define SPI_WORD_BITS 16U
+/* Two channels (2026-11-13). A Signal Generator board carries two DACs on one SPI bus,
+ * so the stream interleaves them: channel 0's word, then channel 1's, each framed by its
+ * own chip-select. Every channel still gets SAMPLE_RATE_HZ samples per second; the SPI
+ * word rate is twice that (one word every 1.6 us, each taking 1.024 us on the wire). */
+#define DDS_CHANNELS 2U
 #define DMA_SAMPLES 256U
-#define DMA_WORDS DMA_SAMPLES /* one SPI word per sample */
-#define DMA_TIMER_DENOM (SYS_CLOCK_KHZ * 1000UL / SAMPLE_RATE_HZ)
+#define DMA_WORDS (DMA_SAMPLES * DDS_CHANNELS) /* one SPI word per channel per sample */
+#define DMA_TIMER_DENOM (SYS_CLOCK_KHZ * 1000UL / (SAMPLE_RATE_HZ * DDS_CHANNELS))
 #define DAC_DRAIN_US 100UL /* More than SPI FIFO + serializer latency. */
 /* Raspberry Pi Pico 2 W GPIO. The Rev C signal board exposes two channels on
  * J1/J2 (pins: 04 SCLK, 05 MOSI shared; 06 CS and 07 EN/FLT per channel).
@@ -39,35 +44,47 @@
  * assignments and must match the harness wiring. */
 #define SPI_SCK_PIN 2U   /* J1.04 / J2.04 SPI_SCLK_SYS */
 #define SPI_MOSI_PIN 3U  /* J1.05 / J2.05 SPI_MOSI_SYS */
-#define DAC_CS_PIN 4U    /* J1.06 SPI_CS_SYS: streamed channel, CS framed by PIO */
-#define DAC_CS2_PIN 5U   /* J2.06 SPI_CS_SYS_2: parked at midpoint, GPIO driven */
+#define DAC_CS_PIN 4U    /* J1.06 SPI_CS_SYS: channel 0, CS framed by PIO */
+#define DAC_CS2_PIN 5U   /* J2.06 SPI_CS_SYS_2: channel 1, CS framed by the same PIO program (must be DAC_CS_PIN + 1) */
 #define DAC_FLT_PIN 8U   /* J1.07 FAULT_TO_PICO: ISOW7741 EN/FLT, 10k pull-up, low = fault; input only */
-#define DAC_FLT2_PIN 9U  /* J2.07 FAULT_TO_PICO_2: input only, not yet evaluated */
+#define DAC_FLT2_PIN 9U  /* J2.07 FAULT_TO_PICO_2: same for channel 1 */
 /* TODO: Rev C has no PhotoMOS. Output disconnect is the monitor core's two-pole
  * relay, driven through the ADC board host header J201 (RUN, ARM edge,
  * HEARTBEAT out; FAULT_OK in; UART). The DUMMY->OUT precharge sequence below
  * therefore has no hardware behind it yet; these pins are placeholders until
  * the controller side of that interface is assigned (docs/RevC_Release/
  * Integration_Guide.html, "Primary-side controller interface"). */
-#define OUT_EN_PIN 0U
+#define OUT_EN_PIN 0U     /* Motherboard Rev B (2026-11-13): drives channel 0's enable optocoupler. High = OPA462 on;
+                           * low or floating = output stage off (10k pull-down on E/D). DUMMY_EN is still unconnected. */
 #define DUMMY_EN_PIN 1U
+#define OUT_EN2_PIN 14U   /* channel 1: enable optocoupler on Motherboard Rev B, same polarity; DUMMY_EN2 unconnected */
+#define DUMMY_EN2_PIN 15U
 /* GP23/24/25/29 belong to the CYW43 radio on the Pico 2 W and are not on the header. */
 #define RADIO_PIN(p) ((p) == 23 || (p) == 24 || (p) == 25 || (p) == 29)
-/* Optional per-sample debug toggle (scope frequency Fs/2). Disabled by default;
- * CS already pulses once per sample and can always be probed. Set to an unused
- * header GPIO after checking the harness wiring. */
-#define SAMPLE_DEBUG_PIN (-1)
-#define I2C_SDA_PIN 6U
+#define I2C_SDA_PIN 6U    /* I2C1: channel 0, answers at the board address */
 #define I2C_SCL_PIN 7U
+/* Channel 1 is a second I2C slave (I2C0) on the same two bus wires, answering at the board
+ * address + 1. The ESP32 therefore still sees one card per channel (0x50..0x53) and needed
+ * no protocol change. Motherboard Rev B ties GP20/GP21 to the same SDA/SCL as GP6/GP7. */
+#define I2C2_SDA_PIN 20U
+#define I2C2_SCL_PIN 21U
 #define I2C_BAUDRATE 100000UL
 #define I2C_BASE_ADDR 0x50U
-#define ADDR_PIN_0 26U
-#define ADDR_PIN_1 27U
-#define ADDR_PIN_2 28U
+/* Address links moved off the ADC pins for Motherboard Rev B (2026-11-13): GP26/GP27 are
+ * now the isolated electrode-voltage sense inputs (ADC0 = first channel, ADC1 = second). */
+#define ADDR_PIN_0 16U
+#define ADDR_PIN_1 17U
+#define ADDR_PIN_2 18U
+#define VSENSE_ADC_PIN_1 26U /* ADC0: 1.44 V + 0.0236 x electrode volts, channel on J1/J3 */
+#define VSENSE_ADC_PIN_2 27U /* ADC1: same, channel on J2/J4 */
+/* 1 = a missing sense signal while driving is a fault. Set 0 only for bench work on a
+ * board without the sense amplifier fitted; disconnect detection is then off. */
+#define VSENSE_REQUIRED 1
 #define ADDR_SETTLE_US 10U
 #define RX_BUF_SIZE 16U
-#define STATUS_BYTES 15U
-#define STATUS_VERSION 2U
+/* GET_STATUS v3 (2026-11-13): v2 plus the two electrode peak voltages before the magic byte. */
+#define STATUS_BYTES 19U
+#define STATUS_VERSION 3U
 #define STATUS_MAGIC 0xA5U
 #define SWITCH_OUT 1U
 #define SWITCH_DUMMY 2U
@@ -82,6 +99,8 @@
 #define FAULT_STREAM 2U
 #define FAULT_WATCHDOG 4U
 #define FAULT_ISO_SUPPLY 8U /* ISOW7741 EN/FLT asserted while current could flow */
+#define FAULT_ELECTRODE 16U /* electrode voltage above the open-circuit limit: lead off or load too high */
+#define FAULT_SENSE 32U     /* electrode-voltage sense has no signal while driving */
 
 _Static_assert(DAC_IOUT_MAX_UA == 5000U, "5 mA full scale required");
 _Static_assert(DAC_IOUT_MAX_UA * 1000000ULL <= 100ULL * AMP_Q16_ONE * RAMP_STEP_US, "Ramp exceeds 100 uA/s");
@@ -106,6 +125,7 @@ typedef struct {
     uint16_t amplitude_uA;
     uint16_t current_uA;
     uint8_t waveform, enabled, fault, state, switches;
+    uint16_t vpeak_mV[2]; /* electrode peak voltage per channel, 0xFFFF = no signal */
 } dds_status_t;
 
 static inline uint32_t clamp_freq_mHz(uint32_t v) {
@@ -135,22 +155,16 @@ static inline uint16_t scale_sample(uint16_t sample, uint32_t scale) {
     return (uint16_t)((int32_t)DAC_MIDPOINT + scaled);
 }
 void dds_shared_init(void);
-void dds_request_read(dds_request_t *out);
-void dds_request_write(const dds_request_t *request);
-void dds_status_read(dds_status_t *out);
-void dds_status_write(const dds_status_t *status);
+void dds_request_read(unsigned ch, dds_request_t *out);
+void dds_request_write(unsigned ch, const dds_request_t *request);
+void dds_status_read(unsigned ch, dds_status_t *out);
+void dds_status_write(unsigned ch, const dds_status_t *status);
 
-_Static_assert(OUT_EN_PIN != DUMMY_EN_PIN && DAC_CS_PIN != DAC_CS2_PIN &&
-               DAC_FLT_PIN != DAC_FLT2_PIN, "Output pin conflict");
+_Static_assert(OUT_EN_PIN != DUMMY_EN_PIN && DAC_CS2_PIN == DAC_CS_PIN + 1 &&
+               DAC_FLT_PIN != DAC_FLT2_PIN && OUT_EN2_PIN != DUMMY_EN2_PIN, "Output pin conflict");
+_Static_assert(DDS_CHANNELS == 2U, "The stream, PIO chip-select program and I2C slaves assume two channels");
 _Static_assert(!RADIO_PIN(SPI_SCK_PIN) && !RADIO_PIN(SPI_MOSI_PIN) &&
     !RADIO_PIN(DAC_CS_PIN) && !RADIO_PIN(DAC_CS2_PIN) && !RADIO_PIN(DAC_FLT_PIN) &&
     !RADIO_PIN(DAC_FLT2_PIN) && !RADIO_PIN(OUT_EN_PIN) && !RADIO_PIN(DUMMY_EN_PIN) &&
     !RADIO_PIN(I2C_SDA_PIN) && !RADIO_PIN(I2C_SCL_PIN) && !RADIO_PIN(ADDR_PIN_0) &&
     !RADIO_PIN(ADDR_PIN_1) && !RADIO_PIN(ADDR_PIN_2), "GPIO reserved for the CYW43 radio");
-_Static_assert(SAMPLE_DEBUG_PIN < 0 || (SAMPLE_DEBUG_PIN < 23 &&
-    SAMPLE_DEBUG_PIN != OUT_EN_PIN && SAMPLE_DEBUG_PIN != DUMMY_EN_PIN &&
-    SAMPLE_DEBUG_PIN != SPI_SCK_PIN && SAMPLE_DEBUG_PIN != SPI_MOSI_PIN &&
-    SAMPLE_DEBUG_PIN != DAC_CS_PIN && SAMPLE_DEBUG_PIN != DAC_CS2_PIN &&
-    SAMPLE_DEBUG_PIN != DAC_FLT_PIN && SAMPLE_DEBUG_PIN != DAC_FLT2_PIN &&
-    SAMPLE_DEBUG_PIN != I2C_SDA_PIN && SAMPLE_DEBUG_PIN != I2C_SCL_PIN),
-    "Debug GPIO conflicts with hardware");

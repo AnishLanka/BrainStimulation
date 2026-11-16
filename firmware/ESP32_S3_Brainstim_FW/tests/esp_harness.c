@@ -32,7 +32,7 @@ bool channel_hv_available(uint8_t c){return true;}
 esp_err_t channel_rails_set(uint8_t c,bool e){if(!e)++poweroffs;return 0;}
 void channel_rails_disable_all(void){poweroffs+=4;}
 void init(unsigned mask){
- memset(&response,0,sizeof(response));response.freq_mHz=1000000;response.version=2;response.magic=0xA5;
+ memset(&response,0,sizeof(response));response.freq_mHz=1000000;response.version=3;response.magic=0xA5;response.vpeak_mV[0]=response.vpeak_mV[1]=0xFFFF;
  present_mask=mask;writes=off_requests=poweroffs=read_error=tick=0;
  dds_master_init(&driver,(void*)1);fsm_init(&driver);
 }
@@ -48,6 +48,13 @@ void set_status(unsigned version,unsigned magic,unsigned state,unsigned current,
  response.current_amplitude_uA=current;response.switches=switches;response.enabled=enabled;
 }
 void set_read_error(unsigned v){read_error=v;}
+static unsigned alerts,alert_code;
+void fsm_fault_notify(uint8_t ch,const dds_slave_state_t *st){++alerts;alert_code=st->fault_code;}
+unsigned alert_count(void){return alerts;}
+unsigned last_alert_code(void){return alert_code;}
+void set_sense(unsigned vpeak,unsigned fault){response.vpeak_mV[0]=vpeak;response.fault=fault;}
+unsigned impedance(void){return driver.slave_state[0].impedance_ohm;}
+unsigned vpeak_valid(void){return driver.slave_state[0].vpeak_valid;}
 void power_up(void){fsm_power_up();poweroffs=0;}
 unsigned poweroff_count(void){return poweroffs;}
 unsigned off_count(void){return off_requests;}

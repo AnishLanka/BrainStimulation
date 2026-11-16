@@ -36,6 +36,8 @@ add_executable(pico2w_dds
     spi_dac.c
     dds_tables.c
     i2c_slave.c
+    vsense.c
+    vsense_hw.c
 )
 
 target_include_directories(pico2w_dds PRIVATE
@@ -52,7 +54,8 @@ target_link_libraries(pico2w_dds
     hardware_spi
     hardware_gpio
     hardware_i2c
-    hardware_watchdog 
+    hardware_watchdog
+    hardware_adc
 )
 pico_generate_pio_header(pico2w_dds ${CMAKE_CURRENT_LIST_DIR}/dac_sync.pio)
 

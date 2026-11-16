@@ -78,9 +78,9 @@ generation loop. Invalid command lengths, oversized transactions and invalid
 waveform/enable values are ignored. Frequency/amplitude are clamped on the card;
 the ESP32 rejects out-of-range BLE commands before I2C writes.
 
-## GET_STATUS v2 wire contract
+## GET_STATUS v3 wire contract
 
-Command 0x06, repeated START, read **15 bytes**, little-endian. SET_ALL remains
+Command 0x06, repeated START, read **19 bytes**, little-endian (v3, 2026-11-13: v2 plus electrode peak voltages). SET_ALL remains
 9 bytes including command 0x05. Other command IDs are unchanged.
 
 | Offset | Bytes | Field |
@@ -89,12 +89,14 @@ Command 0x06, repeated START, read **15 bytes**, little-endian. SET_ALL remains
 | 4 | 2 | requested peak amplitude, uint16 microamps |
 | 6 | 1 | waveform: sine 0, square 1, triangle 2, sawtooth 3 |
 | 7 | 1 | effective enable intent, 0/1 |
-| 8 | 1 | fault bits: communication 1, stream 2, watchdog reboot 4 |
-| 9 | 1 | protocol version = 2 |
+| 8 | 1 | fault bits: communication 1, stream 2, watchdog reboot 4, isolated supply 8, electrode disconnected 16, sense no signal 32 |
+| 9 | 1 | protocol version = 3 |
 | 10 | 1 | output state, see below |
 | 11 | 2 | conservative applied amplitude, uint16 microamps |
 | 13 | 1 | bit 0 OUT_EN, bit 1 DUMMY_EN; remaining bits zero |
-| 14 | 1 | format marker = 0xA5 |
+| 14 | 2 | electrode peak voltage of the streamed channel, mV; 0xFFFF = no sense signal |
+| 16 | 2 | electrode peak voltage of the second channel, mV |
+| 18 | 1 | format marker = 0xA5 |
 
 States: OFF=0, PRECHARGE=1, CONNECT=2, RAMP_UP=3, ACTIVE=4, RAMP_DOWN=5,
 DISCONNECT=6. RAMP_UP also covers tracking a changed active setpoint.
@@ -233,7 +235,7 @@ Sources used for implementation: [DAC8830 data sheet](https://www.ti.com/lit/gpn
 - `spi_dac.c`: Timer-paced SPI0 DMA buffers, midpoint boot and stream/drain checks.
 - `spi_dac.h`: Boot and streaming DAC interfaces.
 - `dac_sync.pio`: 16-edge DAC8830 CS framing and optional per-sample debug toggle.
-- `i2c_slave.c`: Validated commands, mHz preservation, heartbeat and 15-byte status.
+- `i2c_slave.c`: Validated commands, mHz preservation, heartbeat and 19-byte status.
 - `i2c_slave.h`: Core 1 I2C initialization/task interface.
 - `CMakeLists.txt`: DMA/PIO/shared-state sources, libraries and generated PIO header.
 - `README.md`: Build instructions and cross-project handoff link.

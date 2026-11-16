@@ -1,0 +1,92 @@
+Part,Manufacturer part number (example - check stock),Manufacturer,Needed,Suggested order,Used on (per board x boards),Notes
+"1.0-1.2 mm solid tinned wire, or single pins",,,1,1,system,1 reel: mounting pins for the 1.3-1.5 mm holes
+"2.54 mm male header strip, 40 pins",,,6,6,system,"mounting pins for the 1.0 mm holes (Signal Generator, Howland, Boost)"
+"Battery: single-cell Li-ion pack, 3.7 V, 6 Ah or more, built-in protection",e.g. SparkFun PRT-13856 or Adafruit 353,,2,2,system,one per motherboard; MUST be 1S (4.2 V max) and rated 3 A continuous or more - confirm the discharge rating before buying
+"Charger: single-cell Li-ion, 4.2 V, 1 A",,,1,1,system,match the charge current to the pack; do not use a multi-cell charger
+Dummy load resistor 2k 1% 0.5 W through-hole,,,8,8,system,bench testing and trimming
+Dummy load resistor 5k (4.99k) 1% 0.5 W through-hole,,,8,8,system,bench testing and trimming
+ESP32-S3-DevKitC-1-N8R8,ESP32-S3-DevKitC-1-N8R8,,1,1,system,one for the whole system
+AMC1350,AMC1350DWVR,,4,5,Motherboard 2x2,
+DAC8830IBD,DAC8830IBD,,4,5,SignalGen 2x2,
+FDMC86240,FDMC86240,onsemi,4,5,Boost 1x4,
+IA0305S,IA0305S,,4,5,SignalGen 2x2,
+ISOW7741DFM,ISOW7741DFM,Texas Instruments,4,5,SignalGen 2x2,
+LM5155DSSR,LM5155DSSR,Texas Instruments,4,5,Boost 1x4,
+LTV-817,LTV-817,,4,5,Motherboard 2x2,
+M3 x 5 mm nylon standoff with 2 screws,,,16,17,Howland 4x4,Howland onto motherboard
+OPA2192IDGKR,OPA2192IDGKR,Texas Instruments,4,5,SignalGen 2x2,
+OPA455IDDA,OPA455IDDA,Texas Instruments,4,7,RailSplitter 1x4,
+OPA462IDDA,OPA462IDDA,,4,7,Howland 1x4,Solder the thermal pad
+Pico 2 W,SC1634,,2,3,Motherboard 1x2,Plus 2x 1x20 2.54 mm female header for the socket
+PTC 3A hold,1812L300/12GR,,2,3,Motherboard 1x2,
+SS120 200V,SS120,Taiwan Semiconductor,4,5,Boost 1x4,
+SS14,SS14,,2,3,Motherboard 1x2,
+TPS63001DRCR,TPS63001DRCR,Texas Instruments,6,7,BuckBoost 1x6,
+0 0603,,TBD,4,5,SignalGen 2x2,
+0R 0805 link,,,6,10,Motherboard 3x2,"address links; only 1 is fitted, on the second motherboard"
+0R270 1%,ERJ8BQFR27V,Panasonic,4,10,Boost 1x4,
+100 0402,CRCW0402100RFKED,Vishay,6,7,BuckBoost 1x6,
+100k 0.1%,TNPW0805100KBEEA,Vishay,8,15,RailSplitter 2x4,
+100k 0.1% 1206,TNPW1206100KBEEA,,12,20,Howland 3x4,
+100n 0805,C0805C104K5RACTU,,2,5,Motherboard 1x2,
+100n 100V,C2012X7R2A104K125AA,TDK,18,25,"RailSplitter 3x4, BuckBoost 1x6",
+100n 100V 1206,,,8,15,Howland 2x4,
+100n 250V,C2012X7T2E104K125AA,TDK,4,10,Boost 1x4,
+100nF 0603,CC0603KRX7R8BB104,YAGEO,24,35,SignalGen 12x2,
+100p 50V,C1608C0G1H101J080AA,TDK,4,10,Boost 1x4,
+100R 1%,CRCW0603100RFKEA,Vishay,4,10,Boost 1x4,
+100R 1W,CRCW2512100RFKEG,,8,15,Motherboard 4x2,
+100u 160V,EEUEE2C101S,Panasonic,4,5,Boost 1x4,
+10k 0.1%,TNPW060310K0BEEA,Vishay,4,10,Boost 1x4,
+10K 0603,RC0603FR-0710KL,Yageo,4,10,SignalGen 2x2,
+10k 0805,RC0805FR-0710KL,,4,10,Motherboard 2x2,
+10k 25-turn,3296W-1-103LF,,4,5,Howland 1x4,
+10n 0402,,TBD,8,15,SignalGen 4x2,
+10n 0805,C0805C103K5RACTU,,4,10,Motherboard 2x2,
+10p C0G 1206,,,4,10,Howland 1x4,
+10u,GRM21BR61E106KA73L,Murata,30,40,"BuckBoost 3x6, SignalGen 6x2",
+10u 100V,GRM32EC72A106KE05K,Murata,8,15,RailSplitter 2x4,
+10u 25V,GRM31CR61E106KA12L,,4,10,Motherboard 2x2,
+10u 50V,C2012X5R1H106K125AC,TDK,4,10,Boost 1x4,
+110k 1%,CRCW0603110KFKEA,Vishay,4,10,Boost 1x4,
+150k 0.1% 0805,RT0805BRD07150KL,,4,10,Motherboard 2x2,
+18k 1206,,,4,10,Howland 1x4,
+191k 1%,CRCW0805191KFKEA,Vishay,4,10,Boost 1x4,
+1k 0805,RC0805FR-071KL,,4,10,Motherboard 2x2,
+1M 0.1% 0805,RT0805BRD071ML,,4,10,Motherboard 2x2,
+1mH SRR1280-102K,SRR1280-102K,Bourns,4,5,Boost 1x4,
+1n C0G 0805,C0805C102J5GACTU,,4,10,Motherboard 2x2,
+1u 100V 1206,,,8,15,Howland 2x4,
+1u 16V 0805,C0805C105K4RACTU,,8,15,Motherboard 4x2,
+1uF 0603,MBASE168SB7105KTNA18,TAIYO YUDEN,28,40,SignalGen 14x2,
+1x20 2.54 mm female header,,,4,5,Motherboard 2x2,socket for the Pico 2 W
+2-pin 2.54 mm header (mounting pins),TSW-102-14-G-S,Samtec,8,9,Boost 2x4,
+2.2u,XFL4020-222MEC,Coilcraft,6,7,BuckBoost 1x6,
+2.2u 25V,C2012X7R1E225K125AB,TDK,4,10,Boost 1x4,
+2.54 mm jumper cap,,,4,5,Howland 1x4,output-disable jumper
+"2.54 mm male header, 2 pins",,,18,19,"Motherboard 3x2, Howland 3x4",cut from strip
+"2.54 mm male header, 3 pins",,,6,7,"Motherboard 1x2, Howland 1x4",cut from strip
+20K 0603,RC0603FR-0720KL,Yageo,8,15,SignalGen 4x2,
+21.5k 1%,CRCW060321K5FKEA,Vishay,4,10,Boost 1x4,
+22u 1206,,TBD,4,10,SignalGen 2x2,
+22u 16V,GRM31CR61C226KE15L,,10,15,Motherboard 5x2,
+24.9k 1%,CRCW060324K9FKEA,Vishay,4,10,Boost 1x4,
+2S7BE_0312S3U,2S7BE_0312S3U,,4,5,Motherboard 2x2,
+30k 1206,,,4,10,Howland 1x4,
+30p 100V,C0603C300J1GACTU,KEMET,4,10,RailSplitter 1x4,
+30p C0G 1206,,,4,10,Howland 1x4,
+330 1206,,,8,9,Howland 2x4,
+4.7k 0805,RC0805FR-074K7L,,10,15,Motherboard 5x2,
+4.7R 0805,RC0805FR-074R7L,,4,10,Motherboard 2x2,
+470 0805,RC0805FR-07470RL,,4,5,Motherboard 2x2,
+470nF 0603,C1608X7R1H474K080AC,TDK,8,15,SignalGen 4x2,
+47n 50V,C1608X7R1H473K080AA,TDK,4,10,Boost 1x4,
+47u 16V,GRM32ER61C476KE15L,Murata,4,10,Boost 1x4,
+47u 25V,MSAST32MAB5476MPNDT1,Taiyo Yuden,4,10,Boost 1x4,
+49R9 1%,CRCW080549R9FKEA,Vishay,4,10,RailSplitter 1x4,
+5.08 mm 2-position screw terminal,1729128,,6,7,Motherboard 3x2,battery and electrode terminals
+54.9k 1%,CRCW060354K9FKEA,Vishay,4,10,Boost 1x4,
+68p 50V,C1608C0G1H680J080AA,TDK,4,10,Boost 1x4,
+787k 0.1%,TNPW1206787KBEEA,Vishay,4,10,Boost 1x4,
+9.1k 1206,,,20,30,Howland 5x4,
+909R 1%,CRCW0603909RFKEA,Vishay,4,10,Boost 1x4,

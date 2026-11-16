@@ -130,6 +130,18 @@ static void report_slave_fault(uint8_t idx, esp_err_t err)
     fsm_handle_event(EV_CHANNEL_FAULT);
 }
 
+/* Unsolicited alert when a card reports a fault during the 250 ms poll. The phone shows
+ * "ALERT S<n> ELECTRODE" as the electrode-disconnected warning. */
+void fsm_fault_notify(uint8_t ch, const dds_slave_state_t *st)
+{
+    char msg[96];
+    const char *why = (st->fault_code & DDS_FAULT_ELECTRODE) ? "ELECTRODE"
+                    : (st->fault_code & DDS_FAULT_SENSE) ? "SENSE" : "CARD";
+    snprintf(msg, sizeof(msg), "ALERT S%d %s VPK=%.2f CODE=%u", ch, why,
+             st->vpeak_mV / 1000.0f, (unsigned)st->fault_code);
+    ble_notify_str(msg);
+}
+
 /* Reject empty, non-finite, overflowing and partially parsed numeric commands. */
 static bool parse_dds_value(const char *text, float min, float max, float *out)
 {
@@ -308,11 +320,14 @@ static void process_dds_command(const char *sub)
                 st = *cached; fault = st.fault; e = ESP_OK; /* confirmed before rail-off */
             } else e = dds_master_get_status(&s_dds, i, &st, &fault);
             if (e == ESP_OK) {
+                /* VPK = electrode peak volts (-1 = sense not alive), Z = impedance in ohms (0 = unknown). */
                 snprintf(resp, sizeof(resp),
-                         "DDS S%d FREQ=%.3f WAVE=%s AMP=%.3f STATE=%s CURRENT=%.3f OUT=%d DUMMY=%d%s",
+                         "DDS S%d FREQ=%.3f WAVE=%s AMP=%.3f STATE=%s CURRENT=%.3f OUT=%d DUMMY=%d VPK=%.2f Z=%lu%s%s",
                          i, st.freq_hz, wnames[st.waveform], st.amplitude_mA,
                          dds_output_state_name(st.output_state), st.current_amplitude_uA / 1000.0f,
-                         st.out_en, st.dummy_en, fault ? " FAULT" : "");
+                         st.out_en, st.dummy_en, st.vpeak_valid ? st.vpeak_mV / 1000.0f : -1.0f,
+                         (unsigned long)st.impedance_ohm, fault ? " FAULT" : "",
+                         (st.fault_code & DDS_FAULT_ELECTRODE) ? " ELECTRODE" : "");
             } else {
                 snprintf(resp, sizeof(resp), "DDS S%d ERR %s",
                          i, esp_err_to_name(e));
