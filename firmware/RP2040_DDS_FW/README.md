@@ -22,9 +22,9 @@ and PhotoMOS output sequencing. Core 1 handles the I2C slave to the ESP32.
 | GP8 | J1.07 `FAULT_TO_PICO` | ISOW7741 EN/FLT, input only, low = fault |
 | GP9 | J2.07 `FAULT_TO_PICO_2` | input only, not yet evaluated |
 | GP6 / GP7 | — | I2C1 slave to ESP32 |
-| GP16–18 | — | I2C address select (moved from GP26–28 for Motherboard Rev B) |
+| GP16–18 | — | I2C address select (moved from GP26–28 for Motherboard Rev C) |
 | GP26, GP27 | — | Electrode-voltage sense inputs (ADC0, ADC1), see `vsense.h` |
-| GP0 / GP1 | — | OUT_EN drives Motherboard Rev B's enable optocoupler (high = Howland amplifier on; GP14 for channel 2). DUMMY_EN is a placeholder: Rev C has no PhotoMOS; the relay is driven via the ADC board's RUN/ARM/HEARTBEAT host header (see `docs/Firmware.md` TODO 2) |
+| GP0 / GP1 | — | OUT_EN drives Motherboard Rev C's enable optocoupler (high = Howland amplifier on; GP14 for channel 2). DUMMY_EN is a placeholder: Rev C has no PhotoMOS; the relay is driven via the ADC board's RUN/ARM/HEARTBEAT host header (see `docs/Firmware.md` TODO 2) |
 | GP23/24/25/29 | — | CYW43 radio, never assigned |
 
 The Rev C integration guide states that the controller's GPIO selection belongs

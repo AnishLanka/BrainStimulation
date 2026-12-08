@@ -1,0 +1,24 @@
+* Signal Generator channel (Rev C board): DAC8830 into the OPA2192 stage, 30k Hz
+V5P ISO_P5V 0 5
+V5N ISO_N5V 0 -5
+V3R ISO_3V3_CLEAN 0 3.3
+XU4A ISO_3V3_CLEAN VREF_BUF ISO_P5V ISO_N5V VREF_BUF OPA2192
+R3 IN_B VREF_BUF 20k
+XU4B DAC IN_B ISO_P5V ISO_N5V CMD OPA2192
+R6 CMD IN_B 20k
+Rhowland CMD 0 100k
+Bdac N001 0 V=1.65+{IPK*RS/2}*sin(6.283185*{FREQ}*floor(time*{FS})/{FS})
+Rdac DAC N001 6.25k
+.tran 0 66.67u 0 5n
+.param FREQ=30k IPK=5m RS=600 FS=312.5k
+.options plotwinsize=0
+.subckt OPA2192 inp inn vp vn out
+B1 vn x I=2m*tanh(3.1416*(V(inp)-V(inn)))
+C1 x vn 100p
+R1 x vn 160Meg
+B2 x vn I=10m*(max(V(x)-V(vp)+0.2,0)-max(V(vn)+0.2-V(x),0))
+B3 vp out I=max(0,min(65m,(V(x)-V(out))/50))
+B4 out vn I=max(0,min(65m,(V(out)-V(x))/50))
+B5 vp vn I=1m*tanh(V(vp,vn)/5)
+.ends
+.end

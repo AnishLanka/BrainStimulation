@@ -1,0 +1,25 @@
+* Signal Generator output stage alone
+V5P P5 0 5
+V5N N5 0 -5
+V3R VREF33 0 3.3
+XU4A VREF33 N001 P5 N5 N001 OPA2192
+R3g N002 N001 20k
+XU4B DAC N002 P5 N5 CMD OPA2192
+R6g CMD N002 20k
+Rin_Howland CMD 0 100k
+Bdac N003 0 V=1.65+{IPK*RSENSE/2}*min(1,time/{TRAMP})*sin(6.283185*{FREQ}*floor(time*{FS})/{FS})
+Rdac DAC N003 6.25k
+.tran 0 3m 0 0.2u
+.param FREQ=2k IPK=5m RSENSE=600 FS=312.5k TRAMP=1u
+.options plotwinsize=0
+* Behavioural op amp: one pole, slew limit, output swing and current limit, supply current
+.subckt OPA2192 inp inn vp vn out
+B1 vn x I=2m*tanh(3.1416*(V(inp)-V(inn)))
+C1 x vn 100p
+R1 x vn 160Meg
+B2 x vn I=10m*(max(V(x)-V(vp)+0.2,0)-max(V(vn)+0.2-V(x),0))
+B3 vp out I=max(0,min(65m,(V(x)-V(out))/50))
+B4 out vn I=max(0,min(65m,(V(out)-V(x))/50))
+B5 vp vn I=1m*tanh(V(vp,vn)/5)
+.ends
+.end

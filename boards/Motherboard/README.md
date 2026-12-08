@@ -1,16 +1,22 @@
-# Motherboard Rev B — 2-channel integrator
+# Motherboard Rev C — 2-channel integrator
 
 The motherboard is the board everything else mounts on. The power boards, the Howland
 boards and the Signal Generator are still separate PCBs; they are soldered onto this
 board on pins, and its copper replaces the wires between them. It implements the
 "How the hardware fits together" diagram from Prototype Demo 2 for two channels.
 
-Status: **designed and file-checked, not ordered, not built, not powered.**
+**Rev C (2026-11-16)** is Rev B with three changes: a driven output enable per channel,
+the isolated 12 V module's footprint corrected, and the voltage-sense amplifier changed
+from AMC1350 to AMC0330R. Do not build from any Gerbers named Rev B: the first set
+(13 Nov, 253,720-byte ZIP) has the 12 V module colliding with a capacitor and no output
+hold-off, and the later sets need the AMC1350, which cannot be bought until 2027.
+
+Status: **designed and file-checked, not built, not powered.**
 KiCad 10.0.8 reports 0 ERC findings, 0 DRC violations, 0 unconnected items and
-0 schematic-parity issues (`Motherboard_RevB_ERC.json`, `Motherboard_RevB_DRC.json`).
+0 schematic-parity issues (`Motherboard_RevC_ERC.json`, `Motherboard_RevC_DRC.json`).
 Placement and routing were done by a script, so look the layout over in KiCad before ordering.
 
-![Top view](kicad/Peter_Work/preview/Motherboard_RevB_top.png)
+![Top view](kicad/Peter_Work/preview/Motherboard_RevC_top.png)
 
 ```
 PRIMARY (battery ground)          | CHANNEL 1 (isolated)
@@ -51,11 +57,11 @@ Their 3.3 V outputs are separate nets on this board and must never be joined.
 
 | File | Use |
 |------|-----|
-| `Motherboard_RevB_JLCPCB.zip` | Gerbers and drill files. Upload this to JLCPCB. |
-| `Motherboard_RevB_Schematic.pdf` | Schematic (one sheet; nets are joined by label name). |
-| `Motherboard_RevB_Assembly.pdf` | Top-side drawing at 1:1. Print at 100 % to check module fit. |
-| `Motherboard_RevB_BOM.csv` | Parts list. MPNs are examples; verify before ordering. |
-| `Motherboard_RevB_Netlist.json` | Every net and pin, machine-readable. |
+| `Motherboard_RevC_JLCPCB.zip` | Gerbers and drill files. Upload this to JLCPCB. |
+| `Motherboard_RevC_Schematic.pdf` | Schematic (one sheet; nets are joined by label name). |
+| `Motherboard_RevC_Assembly.pdf` | Top-side drawing at 1:1. Print at 100 % to check module fit. |
+| `Motherboard_RevC_BOM.csv` | Parts list. MPNs are examples; verify before ordering. |
+| `Motherboard_RevC_Netlist.json` | Every net and pin, machine-readable. |
 | `kicad/Peter_Work/` | KiCad project, local libraries, `gen/design.py`, renders. |
 | `older_versions/RevA_controller/` | The earlier controller-only board (ESP32 + two Picos). Superseded. |
 
@@ -98,9 +104,9 @@ The board has three copper areas with a 5 mm copper-free gap between them, marke
   about 80 V between HV+ and HV−.
 
 No net crosses a gap. The only parts that bridge it are the two GAPTEC modules, the
-Signal Generator, the two AMC1350 amplifiers and the two enable optocouplers, which all
+Signal Generator, the two AMC0330R amplifiers and the two enable optocouplers, which all
 have their own isolation. A DRC rule in the project
-(`Motherboard_RevB.kicad_dru`) fails the check if any copper of one area comes within
+(`Motherboard_RevC.kicad_dru`) fails the check if any copper of one area comes within
 4 mm of another; the closest in this layout is 5.85 mm. Under the Signal Generator the
 motherboard has no copper except around its own connectors.
 
@@ -133,17 +139,32 @@ The diode stops USB 5 V reaching the 3.3 V rail when the Pico is plugged into a 
 
 ## Electrode voltage sense
 
-Each channel has a divider across its electrode terminals (1 MΩ / 150 kΩ) feeding an
-AMC1350 isolation amplifier (U4, U5) that bridges the isolation gap like the GAPTEC
+Each channel has a divider across its electrode terminals (1 MΩ / 30 kΩ, 0.1 %) feeding an
+AMC0330R isolation amplifier (U4, U5) that bridges the isolation gap like the GAPTEC
 modules do. Its output goes through a 1 kΩ / 1 nF filter to a Pico ADC pin:
 
-    ADC volts = 1.44 + 0.0236 × electrode volts     (0 V → 1.44 V, ±30 V → 2.15 / 0.73 V)
+    ADC volts = 1.65 + 0.03755 × electrode volts     (0 V → 1.65 V, ±30 V → 2.78 / 0.52 V)
+
+The reading is linear to ±34 V at the electrodes and clips near ±44 V. Pin 6 of the
+amplifier (REFIN) is tied to the Pico's 3.3 V, which is also the Pico's ADC reference,
+so the reading does not move with that supply.
 
 The Pico knows the current it commands, so voltage ÷ current gives impedance, and a
 voltage far above what that current should produce means an electrode is off. The divider
-draws about 26 µA at 30 V (0.5 % of 5 mA). The amplifier's channel-side supply comes from
+draws about 29 µA at 30 V (0.6 % of 5 mA). The amplifier's channel-side supply comes from
 the Signal Generator's isolated 3.3 V through a 4.7 Ω / 1 µF filter; that rail is also the
 DAC reference, so check on the bench that the waveform noise has not increased.
+
+**Changed 2026-11-16:** the board was first drawn for an AMC1350 (±5 V input, 150 kΩ
+divider). That chip was out of stock at DigiKey, Mouser and TI until 2027, so U4 / U5 are
+now AMC0330RDWVR: same package, but pin 6 is a reference input instead of an output, and
+the input range is ±1 V. The firmware constant in `firmware/RP2040_DDS_FW/vsense.h`
+changed with it. One loss: if a channel's isolated supply is missing, the AMC0330R output
+sits at 1.65 V, the same as 0 V at the electrodes, so the firmware can no longer tell a
+dead channel supply from a quiet one. A board from the earlier Gerbers (before this date)
+cannot take the AMC0330R without a wire from pin 6 to pin 8.
+
+Figures are from the AMC0330R datasheet (SBASAS2, July 2025). Not built or measured.
 
 ## Output enable
 
@@ -197,14 +218,14 @@ Limits:
 the module boards as they will be manufactured: it reads each module's order ZIP (Gerber
 outline and drill files) and checks position (within 0.05 mm), hole size and outline size.
 Result for this release: all 48 holes on the five module types line up
-(`Motherboard_RevB_FitCheck.json`). Run it again whenever a module's order ZIP changes.
+(`Motherboard_RevC_FitCheck.json`). Run it again whenever a module's order ZIP changes.
 
 It cannot check parts that are not PCBs: the GAPTEC modules, the Pico and the screw
 terminals use footprints drawn from their datasheets or KiCad's library.
 
 ## Check before ordering
 
-- Print `Motherboard_RevB_Assembly.pdf` at 100 % and lay each module on its outline; the
+- Print `Motherboard_RevC_Assembly.pdf` at 100 % and lay each module on its outline; the
   holes must line up with the module's connector holes.
 - Order Howland Rev B at the same time. Rev A cannot mount: it has no output connector.
 - GAPTEC modules: the footprint was compared with the datasheet (2S7BE_3U, Rev. 2023-1.2).

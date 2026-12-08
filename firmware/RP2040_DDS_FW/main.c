@@ -8,8 +8,8 @@
 #include "vsense.h"
 
 typedef struct { uint32_t freq_mHz, gain_q16; } correction_t;
-/* TODO: populate ONLY after bench calibration; gain is capped at DAC full scale.
- * A gain > 1 cannot extend the DAC swing beyond the physical 5 mA limit. */
+/* TODO: populate ONLY after bench calibration. The corrected scale is capped at the
+ * scale for DAC_IOUT_MAX_UA, so a gain > 1 cannot command more than 5 mA. */
 static const correction_t correction[] = {
     {500000, AMP_Q16_ONE}, {1000000, AMP_Q16_ONE},
     {10000000, AMP_Q16_ONE}, {20000000, AMP_Q16_ONE},
@@ -27,7 +27,8 @@ static uint32_t corrected_scale(const dds_request_t *r) {
         gain = correction[i].gain_q16;
     }
     uint64_t scale = (uint64_t)calc_amp_scale(r->amplitude_uA) * gain / AMP_Q16_ONE;
-    return scale > AMP_Q16_ONE ? AMP_Q16_ONE : (uint32_t)scale;
+    uint32_t limit = calc_amp_scale(DAC_IOUT_MAX_UA);
+    return scale > limit ? limit : (uint32_t)scale;
 }
 static void core1_entry(void) {
     app_i2c_slave_init(); /* IRQ belongs to Core 1, not the DDS core. */
@@ -202,7 +203,7 @@ int main(void) {
             channel_t *c = &chan[ch];
             uint32_t live_scale = spi_dac_stream_max_scale(ch);
             if (c->scale > live_scale) live_scale = c->scale;
-            uint16_t current_uA = (uint16_t)((live_scale * DAC_IOUT_MAX_UA + AMP_Q16_ONE - 1) / AMP_Q16_ONE);
+            uint16_t current_uA = (uint16_t)(((uint64_t)live_scale * DAC_FULL_SCALE_UA + AMP_Q16_ONE - 1) / AMP_Q16_ONE);
             /* Electrode check on each fresh capture. Only judged while this channel is being
              * driven up or held; a trip ramps down like any other fault and latches until RESET. */
             if (fresh) {

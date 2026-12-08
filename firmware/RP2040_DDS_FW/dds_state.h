@@ -8,12 +8,17 @@
 #define FREQ_MIN_HZ 500UL
 #define FREQ_MAX_HZ 30000UL
 #define DEFAULT_FREQ_MHZ 1000000UL
-#define DAC_IOUT_MAX_UA 5000U
+#define DAC_IOUT_MAX_UA 5000U /* highest current the firmware will command */
+/* Howland sense resistance R4 + R13. Design value is 330 + 330 = 660 ohm (5.0 mA at full DAC swing).
+ * Boards built with 300 + 300 = 600 ohm deliver 5.5 mA at full swing, so the firmware scales the
+ * command down and the 5 mA ceiling is enforced here, not by the hardware. Must match the boards. */
+#define HOWLAND_SENSE_OHM 600U
 #define DAC_REFERENCE_MV 3300U /* DAC8830 VREF = isolated 3.3 V rail (3.135-3.465 V), nominal only */
 #define DAC_MIDPOINT 32768U
 #define AMP_Q16_ONE 65536UL
+#define DAC_FULL_SCALE_UA (DAC_REFERENCE_MV * 1000U / HOWLAND_SENSE_OHM) /* current at full DAC swing */
 #define RAMP_UA_PER_SEC 95UL
-#define RAMP_STEP_US ((DAC_IOUT_MAX_UA * 1000000ULL + AMP_Q16_ONE * RAMP_UA_PER_SEC - 1) / (AMP_Q16_ONE * RAMP_UA_PER_SEC))
+#define RAMP_STEP_US ((DAC_FULL_SCALE_UA * 1000000ULL + AMP_Q16_ONE * RAMP_UA_PER_SEC - 1) / (AMP_Q16_ONE * RAMP_UA_PER_SEC))
 #define FREQ_SLEW_STEP_US 1000UL
 #define FREQ_SLEW_SHIFT 10U /* 1/1024 per ms: about 1.4 octaves/s while current flows */
 #define PRECHARGE_US 1000000UL
@@ -54,10 +59,10 @@
  * therefore has no hardware behind it yet; these pins are placeholders until
  * the controller side of that interface is assigned (docs/RevC_Release/
  * Integration_Guide.html, "Primary-side controller interface"). */
-#define OUT_EN_PIN 0U     /* Motherboard Rev B (2026-11-13): drives channel 0's enable optocoupler. High = OPA462 on;
+#define OUT_EN_PIN 0U     /* Motherboard Rev C (2026-11-13): drives channel 0's enable optocoupler. High = OPA462 on;
                            * low or floating = output stage off (10k pull-down on E/D). DUMMY_EN is still unconnected. */
 #define DUMMY_EN_PIN 1U
-#define OUT_EN2_PIN 14U   /* channel 1: enable optocoupler on Motherboard Rev B, same polarity; DUMMY_EN2 unconnected */
+#define OUT_EN2_PIN 14U   /* channel 1: enable optocoupler on Motherboard Rev C, same polarity; DUMMY_EN2 unconnected */
 #define DUMMY_EN2_PIN 15U
 /* GP23/24/25/29 belong to the CYW43 radio on the Pico 2 W and are not on the header. */
 #define RADIO_PIN(p) ((p) == 23 || (p) == 24 || (p) == 25 || (p) == 29)
@@ -65,17 +70,17 @@
 #define I2C_SCL_PIN 7U
 /* Channel 1 is a second I2C slave (I2C0) on the same two bus wires, answering at the board
  * address + 1. The ESP32 therefore still sees one card per channel (0x50..0x53) and needed
- * no protocol change. Motherboard Rev B ties GP20/GP21 to the same SDA/SCL as GP6/GP7. */
+ * no protocol change. Motherboard Rev C ties GP20/GP21 to the same SDA/SCL as GP6/GP7. */
 #define I2C2_SDA_PIN 20U
 #define I2C2_SCL_PIN 21U
 #define I2C_BAUDRATE 100000UL
 #define I2C_BASE_ADDR 0x50U
-/* Address links moved off the ADC pins for Motherboard Rev B (2026-11-13): GP26/GP27 are
+/* Address links moved off the ADC pins for Motherboard Rev C (2026-11-13): GP26/GP27 are
  * now the isolated electrode-voltage sense inputs (ADC0 = first channel, ADC1 = second). */
 #define ADDR_PIN_0 16U
 #define ADDR_PIN_1 17U
 #define ADDR_PIN_2 18U
-#define VSENSE_ADC_PIN_1 26U /* ADC0: 1.44 V + 0.0236 x electrode volts, channel on J1/J3 */
+#define VSENSE_ADC_PIN_1 26U /* ADC0: 1.65 V + 0.03755 x electrode volts, channel on J1/J3 */
 #define VSENSE_ADC_PIN_2 27U /* ADC1: same, channel on J2/J4 */
 /* 1 = a missing sense signal while driving is a fault. Set 0 only for bench work on a
  * board without the sense amplifier fitted; disconnect detection is then off. */
@@ -102,8 +107,9 @@
 #define FAULT_ELECTRODE 16U /* electrode voltage above the open-circuit limit: lead off or load too high */
 #define FAULT_SENSE 32U     /* electrode-voltage sense has no signal while driving */
 
-_Static_assert(DAC_IOUT_MAX_UA == 5000U, "5 mA full scale required");
-_Static_assert(DAC_IOUT_MAX_UA * 1000000ULL <= 100ULL * AMP_Q16_ONE * RAMP_STEP_US, "Ramp exceeds 100 uA/s");
+_Static_assert(DAC_IOUT_MAX_UA == 5000U, "5 mA limit required");
+_Static_assert(DAC_FULL_SCALE_UA >= DAC_IOUT_MAX_UA && DAC_FULL_SCALE_UA <= 6600U, "Sense resistance out of range");
+_Static_assert(DAC_FULL_SCALE_UA * 1000000ULL <= 100ULL * AMP_Q16_ONE * RAMP_STEP_US, "Ramp exceeds 100 uA/s");
 _Static_assert(SAMPLE_RATE_HZ >= 10UL * FREQ_MAX_HZ, "Need 10 samples/cycle");
 _Static_assert((SYS_CLOCK_KHZ * 1000UL) % SAMPLE_RATE_HZ == 0, "Exact DMA timer divider required");
 _Static_assert(DMA_TIMER_DENOM <= 65535U, "DMA divider exceeds 16 bits");
@@ -143,8 +149,8 @@ static inline uint32_t slew_freq_mHz(uint32_t live, uint32_t target) {
     return live - target > step ? live - step : target;
 }
 static inline uint32_t calc_amp_scale(uint16_t uA) {
-    if (uA >= DAC_IOUT_MAX_UA) return AMP_Q16_ONE;
-    return (uint32_t)((uint64_t)uA * AMP_Q16_ONE / DAC_IOUT_MAX_UA);
+    if (uA > DAC_IOUT_MAX_UA) uA = DAC_IOUT_MAX_UA;
+    return (uint32_t)((uint64_t)uA * AMP_Q16_ONE / DAC_FULL_SCALE_UA);
 }
 static inline uint16_t scale_sample(uint16_t sample, uint32_t scale) {
     /* Signed product fits int32: 32767 * 65536 = 2147418112.

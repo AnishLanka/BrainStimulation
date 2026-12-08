@@ -1,0 +1,5 @@
+Item,Needed,Where,What to search for,Note
+"1.0-1.2 mm solid tinned wire, or single pins",1,Campus lab or Amazon (DigiKey only had 22 AWG),"18 AWG solid tinned copper wire, or 18 AWG solid hookup wire stripped",any 18 AWG (1.0 mm) solid tinned copper wire
+"Battery: single-cell Li-ion pack, 3.7 V, 6 Ah or more, built-in protection",1,DigiKey (in the second-order file),"Adafruit 5035, 10 Ah, rated 3 A continuous (DigiKey 1528-5035-ND) plus Adafruit 3814 lead (1528-2617-ND). Its cable is only rated 2 A",safety item: check course rules on lithium batteries; measure the real current draw before running both channels at full output from it
+"Charger: single-cell Li-ion, 4.2 V, 1 A",1,DigiKey (in the second-order file),"Adafruit 259, DigiKey 1528-1996-ND","safety item: must match the battery chosen (e.g. Adafruit 259, DigiKey 1528-1996-ND)"
+M3 x 5 mm nylon standoff with 2 screws,8,DigiKey (in the second-order file),Essentra CBTS010A standoffs and 50M030050P006 nylon M3 x 6 screws,"e.g. RAF M1252-3005-N on DigiKey, or an M3 nylon standoff kit"

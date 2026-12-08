@@ -74,8 +74,8 @@ boards/
   Signal_Generator/      SignalGen_Prototype_RevC_JLCPCB.zip, FIRMWARE_COMPATIBILITY.txt
     kicad/Peter_Work/      SignalGen_Electrical_Draft.kicad_pro (Rev C project)
   Motherboard/           Rev B, the 2-channel integrator every other board mounts on:
-                         Motherboard_RevB_JLCPCB.zip, README.md, schematic and assembly PDFs, BOM, netlist
-    kicad/Peter_Work/      Motherboard_RevB.kicad_pro, generated from gen/design.py
+                         Motherboard_RevC_JLCPCB.zip, README.md, schematic and assembly PDFs, BOM, netlist
+    kicad/Peter_Work/      Motherboard_RevC.kicad_pro, generated from gen/design.py
     older_versions/        RevA_controller/ (superseded controller-only board)
   Shared/                Boards not assigned to a single owner
     Channel_ADC_Interface_RevC/   kicad/Peter_Work/Channel_ADC_Interface_RevC.kicad_pro
@@ -102,6 +102,12 @@ firmware/                         Peter Zhao
                                     streaming, waveform tables, I2C slave
 releases/
   StimPrototype_Prototype_Package_RevC.zip   Original Rev C archive, unmodified
+  Parts_Lists/                      Parts lists and DigiKey carts for 2 and 4 channels
+                                    (written by tools/parts_order.py and tools/digikey_bom.py)
+  Two_Channel_Order_2026-11-18/     The two-channel order: what was ordered, received
+                                    and is still to buy
+  PCBWay_Order_2026-11-13/          Board files sent to PCBWay
+  ECE455_Course_Order/              Board files for the course order
 ```
 
 The files from the release archive have been distributed into the folders above.
@@ -118,7 +124,7 @@ those links and checksums to line up.
 | Rail Splitter | Anish | Yes | **Open** — could not bring input to full voltage; op amp possibly damaged. Split appeared even. |
 | Howland Pump | Pyth (design) / Anish (schematic + PCB) | Yes | **Fail** — measured 96 V peak-to-peak; LTspice simulation works. Not yet debugged. |
 | Signal Generator RevC | Peter | Yes | Fixes applied (below); expected ±3.3 V output. |
-| Motherboard Rev B | Peter | — | New — 2-channel integrator: the power boards, Howland boards, Signal Generator and a Pico 2 W mount on it. KiCad ERC/DRC pass; not ordered. See `boards/Motherboard/README.md`. |
+| Motherboard Rev C | Peter | — | New — 2-channel integrator: the power boards, Howland boards, Signal Generator and a Pico 2 W mount on it. KiCad ERC/DRC pass; not ordered. See `boards/Motherboard/README.md`. |
 | Howland Pump Rev B | Peter (from Anish's Rev A) | — | New — adds balance trimmer, output connector, 5 mA full scale, enable header. KiCad ERC/DRC pass; not ordered. See `boards/Howland_Pump/HowlandPump_RevB_README.md`. |
 | Monitor Power C1 | Shared | — | New in Rev C — one local supply per channel. |
 | Channel Monitor C1 | Shared | — | New in Rev C — external sensing/relay board. |
@@ -216,6 +222,6 @@ geometry, not powered performance.
 7. Howland cause found on paper (2026-11-11), not yet confirmed on the bench: the Rev A
    feedback chain is 95.5 kΩ where balance needs 99.5 kΩ, so it latches rail to rail
    without a load. Retest with 2 kΩ on the output. Rev B fixes it with a trimmer.
-8. Motherboard Rev B (2026-11-11) needs three Buck-Boost boards per two channels and
+8. Motherboard Rev C (2026-11-11) needs three Buck-Boost boards per two channels and
    does not include an output inhibit, disconnect sensing, or a charger. See "What this
    board does not solve" in `boards/Motherboard/README.md`.

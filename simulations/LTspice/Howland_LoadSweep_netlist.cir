@@ -1,0 +1,32 @@
+* Howland Rev B, stepped load
+XU1 N001 N002 VP40 VN40 N003 OPA462
+R6 N002 0 100k
+R5 N003 N002 100k
+C4 N003 N002 10p
+R13 N004 N003 300
+R4 OUT N004 300
+Rload OUT 0 {RL}
+Vcmd CMD 0 SINE(0 3 2k)
+R1 N001 CMD 100k
+R12 N005 N001 30k
+RV1 N006 N005 {TRIM}
+R11 N007 N006 20k
+R2_R7_R10 OUT N007 45.5k
+Vpos VP40 0 40
+Vneg VN40 0 -40
+.step param RL list 1k 2k 3k 4k 5k
+.param TRIM=3.9k
+.tran 0 1.5m 0 1u
+.save V(out) V(cmd) I(Rload)
+.options plotwinsize=0
+* Behavioural op amp: one pole, slew limit, output swing and current limit, supply current
+.subckt OPA462 inp inn vp vn out
+B1 vn x I=3.2m*tanh(1.276*(V(inp)-V(inn)))
+C1 x vn 100p
+R1 x vn 245Meg
+B2 x vn I=10m*(max(V(x)-V(vp)+1.5,0)-max(V(vn)+1.5-V(x),0))
+B3 vp out I=max(0,min(45m,(V(x)-V(out))/50))
+B4 out vn I=max(0,min(45m,(V(out)-V(x))/50))
+B5 vp vn I=3.2m*tanh(V(vp,vn)/5)
+.ends
+.end

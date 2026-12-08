@@ -1,4 +1,4 @@
-"""Motherboard Rev B (integrator) - single source of truth for parts, nets and placement.
+"""Motherboard Rev C (integrator) - single source of truth for parts, nets and placement.
 
 One board carries two stimulation channels. Every power board, Howland board and the
 Signal Generator mounts on it, and its copper replaces the wires between them:
@@ -16,10 +16,10 @@ import collections
 
 from common import Design, STD_PINS
 
-PROJECT = "Motherboard_RevB"
-LIB = "MotherboardRevB"
-REV = "B"
-DATE = "2026-11-13"
+PROJECT = "Motherboard_RevC"
+LIB = "MotherboardRevC"
+REV = "C"
+DATE = "2026-11-16"
 TITLE = "Brain Stimulator Motherboard (integrator, 2 channels)"
 SUBTITLE = "Carries the power boards, Howland boards, Signal Generator and Pico 2 W for two channels"
 W, H = 243.84, 180.34
@@ -103,14 +103,14 @@ BOX = {
     "MOD_SIGNALGEN": ([("J1.%d" % (i + 1), n) for i, n in enumerate(["NC (VBUS)", "SYS_3V3", "SYS_GND", "SCLK", "MOSI", "CS_1", "FAULT_1"])] +
                       [("J2.%d" % (i + 1), n) for i, n in enumerate(["NC (VBUS)", "SYS_3V3", "SYS_GND", "SCLK (joined on SG)", "MOSI (joined on SG)", "CS_2", "FAULT_2"])],
                       [("J3.1", "CMD_1"), ("J3.2", "ISO_3V3_1"), ("J3.3", "ISO_GND_1"), ("J4.1", "CMD_2"), ("J4.2", "ISO_3V3_2"), ("J4.3", "ISO_GND_2")]),
-    "AMC1350": ([("8", "VDD2"), ("7", "OUTP"), ("6", "OUTN"), ("5", "GND2")],
-                [("1", "VDD1"), ("2", "INP"), ("3", "INN"), ("4", "GND1")]),
+    "AMC0330R": ([("8", "VDD2"), ("7", "OUT"), ("6", "REFIN"), ("5", "GND2")],
+                 [("1", "VDD1"), ("2", "INP"), ("3", "SNSN"), ("4", "GND1")]),
     "TERM_BATTERY": ([("1", "BAT+"), ("2", "BAT-")], []),
     "TERM_ELECTRODES": ([("1", "OUT"), ("2", "MID (return)")], []),
     "HDR_I2C": ([("1", "GND"), ("2", "SDA"), ("3", "SCL")], []),
     "HDR_AUX_3V3": ([("1", "3V3"), ("2", "GND")], []),
 }
-BOX_PREFIX = {"Pico_2_W": "U", "GAPTEC_2S7BE_0312S3U": "U", "AMC1350": "U", "OPTO_817": "U", "MOD_BUCKBOOST": "M", "MOD_BOOST": "M", "MOD_SPLITTER": "M",
+BOX_PREFIX = {"Pico_2_W": "U", "GAPTEC_2S7BE_0312S3U": "U", "AMC0330R": "U", "OPTO_817": "U", "MOD_BUCKBOOST": "M", "MOD_BOOST": "M", "MOD_SPLITTER": "M",
               "MOD_HOWLAND": "M", "MOD_SIGNALGEN": "M"}
 P, N, X = D.P, D.N, D.X
 C22U = ("22u 16V", "GRM31CR61C226KE15L")
@@ -213,13 +213,15 @@ for c in CHANNELS:
       "Channel %d output. Pin 1 = current output, pin 2 = MID (return)." % n)
     P(tpm, "TestPoint", "TP", "MID%d" % n, c["tp_mid"], b, kind="tp")
     P(tpi, "TestPoint", "TP", "ISO 3V3 CH%d" % n, c["tp_iso"], b, kind="tp")
-    # isolated voltage sense: divider across the electrode terminals -> AMC1350 -> Pico ADC
+    # isolated voltage sense: divider across the electrode terminals -> AMC0330R -> Pico ADC.
+    # AMC0330R replaced AMC1350 on 2026-11-16 (AMC1350 unobtainable until 2027). Same DWV package, but pin 6 is
+    # REFIN (tied to the Pico's 3.3 V, which is also its ADC reference) and the input is +/-1 V, high impedance.
     UA, rt, rbm, rs, rf = "U%d" % (4 + k), "R%d" % (13 + 4 * k), "R%d" % (14 + 4 * k), "R%d" % (15 + 4 * k), "R%d" % (16 + 4 * k)
     cv1, cv2, cf = "C%d" % (9 + 3 * k), "C%d" % (10 + 3 * k), "C%d" % (11 + 3 * k)
-    P(UA, "AMC1350", "DWV", "AMC1350", (79.0575, c["amc_y"], 180), b, "AMC1350DWVR",
-      "Isolation amplifier, +/-5 V input, gain 0.4. Bridges the gap: pins 1-4 are on channel %d, pins 5-8 on the primary side." % n)
+    P(UA, "AMC0330R", "DWV", "AMC0330R", (79.0575, c["amc_y"], 180), b, "AMC0330RDWVR",
+      "Isolation amplifier, +/-1 V input, single-ended output set by REFIN. Bridges the gap: pins 1-4 are on channel %d, pins 5-8 on the primary side." % n)
     P(rt, "R", "R", "1M 0.1%", (111.125, c["row"]), b, "RT0805BRD071ML", "Sense divider, top. Sees the full electrode voltage.")
-    P(rbm, "R", "R", "150k 0.1%", (104.775, c["row"]), b, "RT0805BRD07150KL", "Sense divider, bottom. With the amplifier's 1.25 Mohm input: 8.47 V at the port per volt at the input.")
+    P(rbm, "R", "R", "30k 0.1%", (104.775, c["row"]), b, "ERA-6AEB303V", "Sense divider, bottom: 34.3 V at the port per volt at the amplifier input (+/-1 V linear, clips at 1.28 V = 44 V).")
     P(rs, "R", "R", "4.7R", (98.425, c["row"]), b, R_MPN % "4R7", "Filters the amplifier's supply, taken from the Signal Generator's isolated 3.3 V.")
     P(cv1, "C", "C", "1u 16V", (92.075, c["row"]), b, "C0805C105K4RACTU")
     P(cv2, "C", "C", "1u 16V", (66.0, c["cvdd2_y"]), b, "C0805C105K4RACTU")
@@ -229,9 +231,8 @@ for c in CHANNELS:
     N(ch + "SNS_VDD", rs + ".2", cv1 + ".1", UA + ".1")
     N("VSENSE%d_RAW" % n, UA + ".7", rf + ".1")
     N("ADC_CH%d" % n, rf + ".2", cf + ".1", "U1.%d" % c["adc"][0])
-    X(UA + ".6")
     GND += [UA + ".5", cv2 + ".2", cf + ".2"]
-    PICO3V3 += [UA + ".8", cv2 + ".1"]
+    PICO3V3 += [UA + ".8", UA + ".6", cv2 + ".1"]
     # output enable: Pico GPIO -> optocoupler -> OPA462 E/D on the Howland board (its J4, fitted as pins).
     # The 10k pull-down holds E/D at MID (output off) whenever the Pico is not driving the LED: at power-up,
     # during reset, with no firmware, or with the Pico unplugged. LED on -> E/D = ISO 3V3 - 0.2 V -> output on.
@@ -307,7 +308,7 @@ GAP_Y = sum(SPLIT_Y) / 2
 SILK_LINES = [(GAP_X, 1.5, GAP_X, 5.5), (GAP_X, 142.0, GAP_X, 148.5),
               (145.0, GAP_Y, W - 1.5, GAP_Y)]
 SILK_TEXTS = [
-    ("BRAIN STIM MOTHERBOARD REV B", 34.0, 133.0, 1.6, 0),
+    ("BRAIN STIM MOTHERBOARD REV C", 34.0, 133.0, 1.6, 0),
     ("2-CHANNEL INTEGRATOR  " + DATE, 34.0, 136.5, 1.2, 0),
     ("PRIMARY SIDE (BATTERY GND)", 34.0, 141.0, 1.2, 0),
     ("ADDR: OPEN = 0x50/51, A1 FITTED = 0x52/53", 34.0, 145.0, 1.0, 0),
@@ -368,7 +369,7 @@ SCH_NOTES = ("NOTES\n"
              "4. CHn_MID is that channel's isolated reference: rail splitter MID = Howland MID = Signal Generator ISO_GND = electrode return.\n"
              "5. D1 feeds the Pico's VSYS from the logic rail. Without it, plugging in USB would push about 4.7 V onto the 3.3 V rail.\n"
              "6. Address links (GP16-GP18): all open = 0x50 and 0x51 (channels 1-2). Fit R2 (A1) on the second motherboard = 0x52 and 0x53 (channels 3-4). A0 is not used: each board takes two addresses, one per channel (GP6/7 and GP20/21 are two I2C slaves on the same bus). R4-R6 pull the pins down (RP2350 erratum E9).\n"
-             "7. Voltage sense: ADC volts = 1.44 + 0.0236 x electrode volts (divider 8.47:1, AMC1350 gain 0.4, OUTP only). Used for disconnect detection and impedance.\n"
+             "7. Voltage sense: ADC volts = 1.65 + 0.0375 x electrode volts (divider 34.3:1, AMC0330R gain REFIN/2/1.28 = 1.289, REFIN = Pico 3.3 V). Linear to +/-34 V. Used for disconnect detection and impedance.\n"
              "8. Output enable: GP0 (channel 1) and GP14 (channel 2) each drive an optocoupler LED. LED off = the 10k pull-down holds the OPA462 E/D pin at MID = output stage off (160 kohm). This is the state at power-up, in reset and with no firmware. LED on = E/D about 3.1 V above MID = output on. Firmware must write DAC mid-scale before raising the pin. J7/J8 jumper fitted = output off regardless.")
 BLOCK_ORDER = ["Battery input", "Buck-boost boards", "Logic supply", "Controller", "Signal generator", "Channel 1", "Channel 2", "Mechanical"]
 BOM_NOTES = {"Pico_2_W": "Plus 2x 1x20 2.54 mm female header for the socket", "TERM_BATTERY": "5.08 mm screw terminal",

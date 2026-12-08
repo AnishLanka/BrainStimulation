@@ -10,3 +10,13 @@ node_modules/
 
 # Python cache from tools/kicad_gen and the boards' gen/ folders
 __pycache__/
+
+# LTspice run output (regenerate by running the simulation)
+*.raw
+*.op.raw
+simulations/**/*.log
+boards/**/ltspice/**/*.log
+
+# KiCad lock files and local history
+~*.lck
+.history/

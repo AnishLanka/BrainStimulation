@@ -39,10 +39,10 @@
 #define PIN_CH4_HV_DISABLE          (-1)
 #define CH_HV_OFF_LEVEL              1
 #define CH_HV_CONTROL_CONFIRMED      0
-/* Motherboard Rev B has NO high-voltage switch: each channel's +/-40 V rails are live
+/* Motherboard Rev C has NO high-voltage switch: each channel's +/-40 V rails are live
  * whenever the battery is connected, and the ESP32 cannot turn them off.
  *   1 (default): a confirmed HV-disable pin is required, otherwise stimulation is refused.
- *   0: for Motherboard Rev B only. HV is treated as always on; the firmware no longer
+ *   0: for Motherboard Rev C only. HV is treated as always on; the firmware no longer
  *      gates it. Output is then held off only by the Pico (DAC at mid-scale, ramped
  *      amplitude, electrode fault) and by the Howland J4 jumper. Use dummy loads. */
 #define CH_HV_SWITCH_FITTED          1

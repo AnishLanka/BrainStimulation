@@ -1,0 +1,41 @@
+* Boost converter alone
+Vin V12 0 12.2
+C9 V12 0 47u
+C1 V12 0 10u
+R6 V12 UVLO 110k
+R10 UVLO 0 21.5k
+Rdcr N001 V12 1.7
+L1 N001 SW 1m
+M1 SW GATE N002 N002 FDMC86240
+R9 N002 0 0.27
+R5 N003 N002 909
+R4 CSP N003 100
+C6 CSP 0 100p
+D1 SW VOUT SS120
+Rload VOUT 0 8.9k
+C5 VOUT N004 100u
+Resr N004 0 0.15
+C8 VOUT 0 100n
+R1 VOUT FB 787k
+R2 FB 0 10k
+Vclk CLK 0 PULSE(0 1 0 5n 5n {0.9/FSW} {1/FSW})
+Vramp RAMP 0 PULSE(0 1 0 {0.9/FSW} 5n 1n {1/FSW})
+Bslope 0 CSP I=30u*V(RAMP)
+Bss 0 SS I=10u*min(1,max(0,2*(3-V(SS))))
+C7 SS 0 47u
+Bea 0 COMP I=2m*(min(V(SS),1)-V(FB))-10m*max(V(COMP)-2.5,0)+10m*max(-V(COMP),0)
+R8 COMP N005 191k
+C3 N005 0 47n
+C2 COMP 0 68p
+Btrip N006 0 V=u(V(CLK)-0.5)*max(u(V(TRIP)-0.5),max(u(V(CSP)+0.04*V(RAMP)-(V(COMP)-0.3)/10),u(V(CSP)-0.1)))
+Rtrip TRIP N006 1k
+Ctrip TRIP 0 20p
+Bgate N007 0 V=6.85*u(V(CLK)-0.5)*u(0.5-V(TRIP))*u(V(UVLO)-1.5)
+Rg GATE N007 5
+.tran 0 5m 0 100n
+.param FSW=395.7k
+.ic V(VOUT)=79.7 V(SS)=2.5 V(COMP)=1.13
+.save V(vout) V(v12) V(sw) V(gate) V(fb) V(comp) I(L1)
+.model FDMC86240 VDMOS(Rg=2 Vto=3 Rd=50m Rs=10m Kp=30 Cgdmax=200p Cgdmin=10p Cgs=1n Cjo=200p Is=10p Rb=20m)
+.model SS120 D(Is=2u Rs=0.15 N=1.2 Cjo=60p BV=200)
+.end

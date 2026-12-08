@@ -42,7 +42,8 @@ otherwise idle). The ESP32 discovers cards at boot; missing slots are reported
 |---|---|---|
 | Frequency | 500 Hz – 30 kHz | `gpio_pins.h`, `dds_state.h` |
 | Peak current | 0 – 5.000 mA | same |
-| Ramp rate | ~94.9 µA/s (52.7 s to full scale), both directions | `dds_state.h` |
+| Ramp rate | ~94.9 µA/s (52.7 s to 5 mA), both directions | `dds_state.h` |
+| Howland sense resistance | `HOWLAND_SENSE_OHM` 600 (R4 + R13 = 300 + 300 Ω as built; 660 for the 330 Ω design). Sets the DAC scale: 5 mA is 90.9 % of full DAC swing, and the 5 mA limit is enforced in firmware | `dds_state.h` |
 | Sample rate | 312,500 S/s (10.4 samples per 30 kHz cycle) | `dds_state.h` |
 | Waveforms | sine, square, triangle, sawtooth | |
 | Command timeout | 3 s without a command or GET_STATUS → ramp down, latch fault | both |
@@ -124,10 +125,10 @@ One Signal Generator board has two DACs on one SPI bus, so one Pico drives both:
 - **Risk to check first on the bench.** If the PIO ever miscounts SCLK edges, the two
   channels' words swap chip-selects. Scope both CS lines against SCLK before connecting loads.
 
-## ELECTRODE SENSE (added 2026-11-13, needs Motherboard Rev B)
+## ELECTRODE SENSE (added 2026-11-13, needs Motherboard Rev C)
 
 The motherboard gives the Pico each channel's electrode voltage on ADC0 / ADC1
-(`ADC volts = 1.44 + 0.0236 × electrode volts`). `vsense_hw.c` captures 1024 samples per
+(`ADC volts = 1.65 + 0.03755 × electrode volts`; AMC0330R since 2026-11-16, was AMC1350 at 1.44 + 0.0236). `vsense_hw.c` captures 1024 samples per
 channel at 250 kS/s (4.1 ms) by DMA; `vsense.c` turns a capture into a peak voltage.
 
 - **Disconnect alert.** While the streamed channel is ramping up or active with at least
@@ -140,9 +141,11 @@ channel at 250 kS/s (4.1 ms) by DMA; `vsense.c` turns a capture into a peak volt
   status line (`... VPK=12.35 Z=2469`), shown in the app as kΩ. `Z=0` means unknown
   (under 0.1 mA, or no sense signal). It is a magnitude only, and it trusts the Howland
   for the current, so it is only as good as the Howland's trim. No phase yet.
-- **Dead sense circuit.** If the isolation amplifier has no supply its output sits near
-  0.16 V; the Pico reports `0xFFFF` and, while driving, latches fault bit 32
+- **Dead sense circuit.** If the ADC input sits low (amplifier missing or its 3.3 V side
+  unpowered) the Pico reports `0xFFFF` and, while driving, latches fault bit 32
   (`VSENSE_REQUIRED` in `dds_state.h` turns that off for a board without the amplifier).
+  A missing isolated (channel-side) supply is not detected: the AMC0330R then outputs
+  1.65 V, the same as 0 V at the electrodes.
 
 Limits: thresholds (31 V, 60 ms, 0.1 mA) are first guesses to tune on the bench; the
 check cannot see an open electrode below 0.1 mA.
@@ -170,7 +173,7 @@ to code 0 = −VREF, so the boot midpoint write is **not** a startup inhibit.
 
 ## PIN MAPS
 
-Motherboard Rev B (`boards/Motherboard/README.md`, 2026-11-11) wires the Pico 2 W exactly as
+Motherboard Rev C (`boards/Motherboard/README.md`, 2026-11-11) wires the Pico 2 W exactly as
 in the table below (GP2–GP9, I2C on GP6/GP7, address on GP16–18) and brings I2C out on a
 3-pin header for the ESP32 dev kit, which stays off the board. OUT_EN (GP0, and GP14 for
 the second channel) drives the motherboard's enable optocoupler since 2026-11-13: high =
@@ -201,7 +204,7 @@ MCU pins symbolic, so the harness wiring must follow this table)
 | I2C SDA / SCL, channel 0 | 6 / 7 (I2C1) | — | slave to ESP32, 100 kHz, at the board address |
 | I2C SDA / SCL, channel 1 | 20 / 21 (I2C0) | — | second slave on the same two wires, at the board address + 1 |
 | Address select | 16, 17, 18 | — | → 0x50 + n. Moved from 26–28 on 2026-11-13 |
-| Electrode voltage sense | 26, 27 (ADC0, ADC1) | — | From the motherboard's AMC1350s: ADC volts = 1.44 + 0.0236 × electrode volts. See ELECTRODE SENSE |
+| Electrode voltage sense | 26, 27 (ADC0, ADC1) | — | From the motherboard's AMC0330Rs: ADC volts = 1.65 + 0.03755 × electrode volts. See ELECTRODE SENSE |
 | OUT_EN / DUMMY_EN | 0 / 1 (channel 2: 14 / 15) | — | OUT_EN → motherboard enable optocoupler → OPA462 E/D (high = on). DUMMY_EN: **TODO**, nothing behind it |
 | Reserved | 23, 24, 25, 29 | — | CYW43 radio; `_Static_assert` rejects them |
 
@@ -238,7 +241,7 @@ load the RP2040 sources from `../RP2040_DDS_FW`. Build directories are git-ignor
 
 1. **Assign HV disable pins** and confirm polarity in `main/gpio_pins.h`, then set
    `CH_HV_CONTROL_CONFIRMED 1`. Stimulation is refused until this is done.
-   **Motherboard Rev B has no HV switch**, so there are no pins to assign. For that
+   **Motherboard Rev C has no HV switch**, so there are no pins to assign. For that
    board set `CH_HV_SWITCH_FITTED 0` in `main/gpio_pins.h` (added 2026-11-13, default 1).
    The firmware then treats the ±40 V rails as always live and stops gating them; the
    output is held off only by the Pico and the Howland J4 jumper. Dummy loads only.

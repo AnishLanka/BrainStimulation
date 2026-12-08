@@ -1,0 +1,36 @@
+save v(out) v(ld) v(cmd) v(vp40) v(vn40) v(v12) v(v3v3) v(bat) v(bgnd) v(comp) v(ss) v(sw) v(fb) v(n009) v(n016) v(isox) v(bbx) i(vbat) i(l1) i(vsw) v(csp) v(gate) v(uvlo)
+run
+let vload=v(out)
+let iload=v(ld)/2000
+let v12d=v(v12)-v(vn40)
+let v33d=v(v3v3)-v(bgnd)
+let batd=v(bat)-v(bgnd)
+let compd=v(comp)-v(vn40)
+let hvd=v(vp40)-v(vn40)
+meas tran vo2k max vload from=3m to=7m
+meas tran vo2kmin min vload from=3m to=7m
+meas tran vo5k max vload from=8m to=12m
+meas tran vo5kmin min vload from=8m to=12m
+meas tran vcmd max v(cmd) from=3m to=7m
+meas tran hv_a avg hvd from=1m to=2m
+meas tran hv_b avg hvd from=6m to=7m
+meas tran hv_c avg hvd from=11m to=12m
+meas tran hvmax max hvd from=0 to=12m
+meas tran hvmin min hvd from=0 to=12m
+meas tran vp40_c avg v(vp40) from=11m to=12m
+meas tran vn40_c avg v(vn40) from=11m to=12m
+meas tran vp40min min v(vp40) from=8m to=12m
+meas tran vn40max max v(vn40) from=8m to=12m
+meas tran v12avg avg v12d from=11m to=12m
+meas tran v33 avg v33d from=11m to=12m
+meas tran vbat avg batd from=11m to=12m
+meas tran ibat avg i(vbat) from=11m to=12m
+meas tran comp avg compd from=11m to=12m
+meas tran il avg i(l1) from=11m to=12m
+meas tran ilmax max i(l1) from=0 to=12m
+meas tran bgndmax max v(bgnd) from=0 to=12m
+meas tran aomax max v(n016) from=8m to=12m
+meas tran midmax max v(n009) from=8m to=12m
+meas tran midmin min v(n009) from=8m to=12m
+linearize
+wrdata out/chain.txt vload iload v(cmd) v(vp40) v(vn40) v12d v33d batd i(l1) hvd v(n016)

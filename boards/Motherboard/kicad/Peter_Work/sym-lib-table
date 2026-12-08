@@ -1,1 +1,1 @@
-(sym_lib_table (version 7) (lib (name "MotherboardRevB") (type "KiCad") (uri "${KIPRJMOD}/MotherboardRevB.kicad_sym") (options "") (descr "MotherboardRevB project symbols")))
+(sym_lib_table (version 7) (lib (name "MotherboardRevC") (type "KiCad") (uri "${KIPRJMOD}/MotherboardRevC.kicad_sym") (options "") (descr "MotherboardRevC project symbols")))

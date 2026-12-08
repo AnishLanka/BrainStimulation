@@ -13,7 +13,7 @@ import re
 import sys
 import zipfile
 
-LIB = "boards/Motherboard/kicad/Peter_Work/MotherboardRevB.pretty/"
+LIB = "boards/Motherboard/kicad/Peter_Work/MotherboardRevC.pretty/"
 MODULES = [
     ("Buck-Boost RevB", "MOD_BuckBoost_RevB", "boards/Buck_Boost/BuckBoost_RevB_fabrication.zip"),
     ("Boost 79.7 V", "MOD_Boost_79V7", "boards/Boost/Boost_79V7_Prototype_JLCPCB.zip"),
@@ -102,7 +102,7 @@ def main():
         print("%-24s outline %7.3f x %7.3f (motherboard %7.3f x %7.3f) %s | %2d holes, worst offset %.3f mm, %s"
               % (title, x1 - x0, y1 - y0, w, h, "ok" if size_ok else "MISMATCH", len(rows), worst,
                  "all ok" if all(r["ok"] for r in rows) else "PROBLEM: " + ", ".join(r["pin"] for r in rows if not r["ok"])))
-    json.dump(report, open("boards/Motherboard/Motherboard_RevB_FitCheck.json", "w"), indent=1)
+    json.dump(report, open("boards/Motherboard/Motherboard_RevC_FitCheck.json", "w"), indent=1)
     print("RESULT:", "every hole lines up" if not bad else "%d problem(s)" % bad)
     return 1 if bad else 0
 

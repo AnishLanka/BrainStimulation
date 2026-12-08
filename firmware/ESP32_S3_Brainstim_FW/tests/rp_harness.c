@@ -52,7 +52,7 @@ extern double sin(double);
 unsigned sense_block(unsigned amplitude_counts,unsigned glitch){
  static uint16_t buf[VSENSE_PAIRS*2];
  for(unsigned i=0;i<VSENSE_PAIRS;++i){
-  buf[2*i]=(uint16_t)(1787.0+amplitude_counts*sin(i*6.283185307179586*12.0/VSENSE_PAIRS)+0.5);
+  buf[2*i]=(uint16_t)(2048.0+amplitude_counts*sin(i*6.283185307179586*12.0/VSENSE_PAIRS)+0.5);
   buf[2*i+1]=200;
  }
  if(glitch)buf[2*77]=4095;

@@ -1,0 +1,42 @@
+8,PRPC040SAAN-RC,Sullins,system,"2.54 mm male header strip, 40 pins",chosen by script: matched on DigiKey 2026-11-15; includes 2 strip(s) for the 54 loose header pins
+1,ESP32-S3-DEVKIT-LIPO,Olimex,system,ESP32-S3-DevKitC-1-N8R8,"replaces ESP32-S3-DevKitC-1-N8R8: Espressif's board is discontinued and out of stock at DigiKey, Mouser and Adafruit. Same ESP32-S3-WROOM-1-N8R8 module and the same header pin order (Olimex Rev B schematic). On-board extras: GPIO 5 = power sense, GPIO 6 = battery sense, GPIO 38 = LED. Row spacing and whether headers come soldered are not confirmed; 776 in stock on digikey.com 2026-11-16"
+4,AMC0330RDWVR,,Motherboard 2x2,AMC0330R,parts list
+4,DAC8830IBD,,SignalGen 2x2,DAC8830IBD,parts list
+4,FDMC86240,onsemi,Boost 1x4,FDMC86240,parts list
+4,A0305S-1WR3,Mornsun,SignalGen 2x2,IA0305S,"replaces IA0305S: 3.3 V in, +/-5 V 1 W, 1.5 kV, same SIP size as IA0305S (out of stock until Feb 2027). CHECK THE PINOUT against the datasheet before soldering; 28 in stock on digikey.com 2026-11-16"
+4,ISOW7740DFMR,Texas Instruments,SignalGen 2x2,ISOW7741DFM,"replaces ISOW7741DFM: ISOW7741 is out of stock everywhere until 2027. ISOW7740 differs only in the 4th channel's direction, and both Signal Generator isolators leave that channel unconnected (pins 5 and 16). Not the F version; 314 in stock on digikey.com 2026-11-16"
+4,LM5155DSSR,Texas Instruments,Boost 1x4,LM5155DSSR,parts list
+4,LTV-817,,Motherboard 2x2,LTV-817,parts list
+4,OPA2191IDGKR,Texas Instruments,SignalGen 2x2,OPA2192IDGKR,"replaces OPA2192IDGKR: same pinout and supply range as OPA2192, lower bandwidth (2.5 MHz vs 10 MHz). OPA2192IDGKR itself is due at DigiKey 18-Nov-2026; 4,338 in stock on digikey.com 2026-11-16"
+4,OPA455IDDA,Texas Instruments,RailSplitter 1x4,OPA455IDDA,parts list
+4,OPA462IDDA,,Howland 1x4,OPA462IDDA,parts list
+2,SC1634,,Motherboard 1x2,Pico 2 W,parts list
+2,1812L300MR,Littelfuse,Motherboard 1x2,PTC 3A hold,"replaces 1812L300/12GR: 3 A hold, 6 V, 1812; found on DigiKey by search"
+4,MS120_R1_00001,Panjit,Boost 1x4,SS120 200V,"replaces SS120: 200 V 1 A Schottky, SMA, same ratings as SS120 (not stocked at DigiKey); 5,207 in stock on digikey.com 2026-11-16"
+2,SS14-E3/61T,Vishay,Motherboard 1x2,SS14,"replaces SS14: 40 V 1 A Schottky, SMA; not confirmed"
+6,TPS63001DRCR,Texas Instruments,BuckBoost 1x6,TPS63001DRCR,parts list
+4,ERJ8BQFR27V,Panasonic,Boost 1x4,0R270 1%,parts list | kept: current sense
+8,TNPW0805100KBEEA,Vishay,RailSplitter 2x4,100k 0.1%,parts list | kept: 0.1 %
+12,TNPW1206100KBEEA,,Howland 3x4,100k 0.1% 1206,parts list | kept: 0.1 %
+18,C2012X7R2A104K125AA,TDK,"RailSplitter 3x4, BuckBoost 1x6",100n 100V,parts list | kept: 100 V
+8,C1206C104K1RACTU,KEMET,Howland 2x4,100n 100V 1206,chosen by script: matched on DigiKey 2026-11-15 | kept: 100 V
+4,C2012X7T2E104K125AA,TDK,Boost 1x4,100n 250V,parts list | kept: 250 V
+8,RMCF2512FT100R,Stackpole,Motherboard 4x2,100R 1W,"replaces CRCW2512100RFKEG: 100 R 1 W 2512; Vishay, Yageo and Panasonic parts were on backorder; 18,405 in stock on digikey.com 2026-11-16 | kept: 1 W"
+4,UCY2C101MHD,Nichicon,Boost 1x4,100u 160V,"replaces EEUEE2C101S: EEU-EE2C101S was on backorder. 100 uF 160 V, 12.5 mm, but 5 mm lead spacing: the board is 7.5 mm, so splay the leads | kept: 160 V electrolytic"
+4,TNPW060310K0BEEA,Vishay,Boost 1x4,10k 0.1%,parts list | kept: 0.1 %
+4,3296W-1-103LF,,Howland 1x4,10k 25-turn,parts list
+8,C1210X106K101T,Holy Stone,RailSplitter 2x4,10u 100V,"replaces GRM32EC72A106KE05K: 10 uF 100 V X7R 1210; the Murata part was on backorder in both reel sizes; 25,115 in stock on digikey.com 2026-11-16 | kept: 100 V"
+4,TMK212BBJ106KG-T,Taiyo Yuden,Boost 1x4,10u 50V,"replaces C2012X5R1H106K125AC: 10 uF 25 V X5R 0805. NOTE 25 V, not 50 V: no 35 V or 50 V part is in stock. It sits on the 12 V boost input; 94,007 in stock on digikey.com 2026-11-16 | kept: 50 V"
+4,RT0805BRD071ML,,Motherboard 2x2,1M 0.1% 0805,parts list | kept: 0.1 %
+4,SRR1280-102K,Bourns,Boost 1x4,1mH SRR1280-102K,parts list
+8,C1206C105K1RACTU,KEMET,Howland 2x4,1u 100V 1206,chosen by script: matched on DigiKey 2026-11-15 | kept: 100 V
+4,PPTC201LFBN-RC,Sullins,Motherboard 2x2,1x20 2.54 mm female header,chosen by script: matched on DigiKey 2026-11-15
+8,TSW-102-14-G-S,Samtec,Boost 2x4,2-pin 2.54 mm header (mounting pins),parts list
+6,XEL4020-222MEC,Coilcraft,BuckBoost 1x6,2.2u,"replaces XFL4020-222MEC: 2.2 uH, 4 x 4 mm, same Coilcraft family and size as XFL4020 (not sold by DigiKey); 315 in stock as a DigiKey Marketplace item, ships in about 4 days"
+4,SPC02SYAN,Sullins,Howland 1x4,2.54 mm jumper cap,chosen by script: matched on DigiKey 2026-11-15
+14,CL31A226KPHNNNE,Samsung,SignalGen 2x2; Motherboard 5x2,22u 1206 + 22u 16V,"chosen by script: 22 uF 10 V X5R 1206. NOTE 10 V: check the Signal Generator rail it sits on is 5 V or less; 129,534 in stock on digikey.com 2026-11-16 | kept: 22 uF"
+4,2S7BE_0312S3U,,Motherboard 2x2,2S7BE_0312S3U,parts list
+4,ERA-6AEB303V,,Motherboard 2x2,30k 0.1% 0805,parts list | kept: 0.1 %
+8,TMK325ABJ476MM-T,Taiyo Yuden,Boost 1x4; Boost 1x4,47u 16V + 47u 25V,replaces GRM32ER61C476KE15L: original not for new designs; 47 uF 25 V X5R 1210; seen in stock by search | kept: 47 uF
+6,1729128,,Motherboard 3x2,5.08 mm 2-position screw terminal,parts list
+4,ERA-8AEB7873V,Panasonic,Boost 1x4,787k 0.1%,replaces TNPW1206787KBEEA: 787 k 0.1 % 1206; original is reel-only; seen in stock by search | kept: 0.1 %

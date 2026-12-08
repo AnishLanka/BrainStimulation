@@ -1,5 +1,0 @@
-Item,Needed,Where,What to search for,Note
-"1.0-1.2 mm solid tinned wire, or single pins",1,Amazon or DigiKey,18 AWG solid tinned copper bus wire,any 18 AWG (1.0 mm) solid tinned copper wire
-"Battery: single-cell Li-ion pack, 3.7 V, 6 Ah or more, built-in protection",2,not chosen,"1S Li-ion, 6 Ah or more, 3 A continuous discharge, protected",safety item: needs 3 A continuous; the example packs are not clearly rated for it
-"Charger: single-cell Li-ion, 4.2 V, 1 A",1,Adafruit or DigiKey,Adafruit 259 (DigiKey 1528-1996-ND),"safety item: must match the battery chosen (e.g. Adafruit 259, DigiKey 1528-1996-ND)"
-M3 x 5 mm nylon standoff with 2 screws,16,Amazon or DigiKey,"M3 nylon standoff kit, or RAF M1252-3005-N plus M3 x 6 nylon screws","e.g. RAF M1252-3005-N on DigiKey, or an M3 nylon standoff kit"

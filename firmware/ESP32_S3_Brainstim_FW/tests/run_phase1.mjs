@@ -7,6 +7,8 @@ const rp=path.resolve(root,'../RP2040_DDS_FW');
 const build=path.join(import.meta.dirname,'build');
 fs.mkdirSync(build,{recursive:true});
 const mocks=path.join(import.meta.dirname,'mocks');
+// Must match HOWLAND_SENSE_OHM in dds_state.h: current at full DAC swing, and the DAC scale that gives 5 mA.
+const FULL_UA=Math.floor(3300*1000/600), MAX_SCALE=Math.floor(5000*65536/FULL_UA);
 const clang=process.env.CLANG || (process.platform==='win32' ? 'C:/Program Files/LLVM/bin/clang.exe'
   : fs.existsSync('/opt/homebrew/opt/llvm/bin/clang') ? '/opt/homebrew/opt/llvm/bin/clang' : 'clang');
 function compile(name, sources, include, extra=[]) {
@@ -58,7 +60,7 @@ for(const scenario of ['normal','timeout','early_stop','reset','wrap','freq_slew
        e.command2(elapsed>=5000000?1:0,2000);
        if(elapsed>=30000000)e.set_sense2(38500);
        max2=Math.max(max2,s2);
-       if(ticks%1000===0){if(lastT2&&elapsed-lastT2)rate2=Math.max(rate2,Math.abs(s2-last2)*5000/65536*1e6/(elapsed-lastT2));last2=s2;lastT2=elapsed;}
+       if(ticks%1000===0){if(lastT2&&elapsed-lastT2)rate2=Math.max(rate2,Math.abs(s2-last2)*FULL_UA/65536*1e6/(elapsed-lastT2));last2=s2;lastT2=elapsed;}
        if(seen2Fault<0&&(e.fault_code2()&16))seen2Fault=elapsed;
        if(seen2Fault>=0)max0After=Math.max(max0After,scale);
        assert.equal(e.fault_code(),0,'channel 0 never faults because of channel 1');
@@ -80,14 +82,14 @@ for(const scenario of ['normal','timeout','early_stop','reset','wrap','freq_slew
        }
      }
      if(scale && firstRamp<0)firstRamp=elapsed;
-     if(scale===65536)lastRamp=elapsed;
+     if(scale===MAX_SCALE)lastRamp=elapsed;
      if(scenario==='freq_slew') {
        const inc=e.applied_phase()>>>0;
        // With zero current the new frequency may apply at once.
        if(ticks===100)e.set_freq(2000000);
        if(ticks===102){assert.equal(scale,0);assert.equal(inc,e.phase(2000000)>>>0,'idle frequency applies immediately');idleJumpOk=true;}
        // At full current a 2 kHz -> 30 kHz request must slew, never step.
-       if(ticks===Math.ceil(55000000/819.2)){assert.equal(scale,65536);e.set_freq(30000000);lastInc=inc;lastIncTime=elapsed;}
+       if(ticks===Math.ceil(55000000/819.2)){assert.equal(scale,MAX_SCALE);e.set_freq(30000000);lastInc=inc;lastIncTime=elapsed;}
        if(lastIncTime && ticks%100===0 && elapsed>lastIncTime) {
          if(inc!==lastInc)maxOctPerSec=Math.max(maxOctPerSec,Math.abs(Math.log2(inc/lastInc))*1e6/(elapsed-lastIncTime));
          lastInc=inc;lastIncTime=elapsed;
@@ -95,18 +97,18 @@ for(const scenario of ['normal','timeout','early_stop','reset','wrap','freq_slew
        if(reachedAt<0 && inc===e.phase(30000000)>>>0)reachedAt=elapsed;
      }
      if(ticks%1000===0) {
-       if(lastTime && elapsed-lastTime)maxRate=Math.max(maxRate,Math.abs(scale-lastScale)*5000/65536*1e6/(elapsed-lastTime));
+       if(lastTime && elapsed-lastTime)maxRate=Math.max(maxRate,Math.abs(scale-lastScale)*FULL_UA/65536*1e6/(elapsed-lastTime));
        lastScale=scale;lastTime=elapsed;
      }
      if(elapsed>stopAt+1000000 && e.output_state()===0) {
        assert.equal(scale,0); assert(!out&&!dummy);
-       if(scenario!=='early_stop') {assert.equal(maxScale,65536);assert(maxRate<100.2);}
+       if(scenario!=='early_stop') {assert.equal(maxScale,MAX_SCALE);assert(maxRate<100.2);}
        if(scenario==='timeout')assert(e.fault_code()&1);
        if(scenario==='two_channel') {
          assert.equal(max2,e.amp(2000),'channel 1 reached its own 2 mA, not channel 0\'s 5 mA');
          assert(rate2<100.2,'channel 1 ramp '+rate2);
          assert(seen2Fault>=30040000&&seen2Fault<=30150000,'channel 1 electrode trip at '+seen2Fault);
-         assert.equal(max0After,65536,'channel 0 kept ramping to full scale after channel 1 tripped');
+         assert.equal(max0After,MAX_SCALE,'channel 0 kept ramping to full scale after channel 1 tripped');
          assert.equal(e.output_state2(),0);assert.equal(e.applied_scale2(),0);
          assert.equal(e.status_vpeak2(),38500);assert.equal(e.status_vpeak(),1000,'each channel reports its own electrode voltage first');
        }
@@ -123,17 +125,17 @@ for(const scenario of ['normal','timeout','early_stop','reset','wrap','freq_slew
  };
  instance=(await WebAssembly.instantiate(rpBinary,{env})).instance;
  const e=instance.exports;
- assert.equal(e.amp(0),0);assert.equal(e.amp(5000),65536);assert.equal(e.amp(6000),65536);
+ assert.equal(e.amp(0),0);assert.equal(e.amp(5000),MAX_SCALE);assert.equal(e.amp(6000),MAX_SCALE);
  assert.equal(e.phase(30000000)>>>0,Math.floor(30000000*4294967296/312500000));
  assert.notEqual(e.phase(500001),e.phase(500000),'mHz precision retained');
  try{e.rp_main();}catch(error){if(error.message!=='DONE')throw error;}
  assert(finished);
  assert.equal(e.check_tables(),0,'LUT midpoint/range/scaling checks');
  if(scenario==='normal') {
-   // 600 ADC counts of sine = 600 x 34.138 mV = 20.48 V peak at the electrodes; channel 1 has a dead amplifier.
+   // 600 ADC counts of sine = 600 x 21.458 mV = 12.87 V peak at the electrodes; channel 1 has a dead amplifier.
    const r=e.sense_block(600,0);
-   assert(Math.abs((r&0xffff)-20483)<=40,'sine peak '+(r&0xffff)+' mV');assert.equal(r>>>16,1,'dead amplifier reads as no signal');
-   assert(Math.abs((e.sense_block(600,1)&0xffff)-20483)<=40,'one glitched sample does not move the peak');
+   assert(Math.abs((r&0xffff)-12875)<=40,'sine peak '+(r&0xffff)+' mV');assert.equal(r>>>16,1,'dead amplifier reads as no signal');
+   assert(Math.abs((e.sense_block(600,1)&0xffff)-12875)<=40,'one glitched sample does not move the peak');
    assert.equal(e.sense_block(0,0)&0xffff,0);
    assert.equal(e.impedance(10000,5000),2000);assert.equal(e.impedance(25000,5000),5000);
    assert.equal(e.impedance(10000,99),0,'no impedance below 100 uA');assert.equal(e.impedance(0xffff,5000),0);

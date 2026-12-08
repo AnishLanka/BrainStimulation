@@ -1,0 +1,122 @@
+* one channel, extracted from the drawing
+Vbat N001 BGND 3.7
+Rbat BAT N001 0.1
+C1bb BAT BGND 10u
+Bbb_in BAT BGND I=V(V3V3,BGND)*V(BBX,V3V3)/0.05/(0.9*max(V(BAT,BGND),1))
+Bbb_out BBX BGND V=3.3*min(1,max(0,5*(V(BAT,BGND)-1.8)))
+Rbb V3V3 BBX 0.05
+C2bb V3V3 BGND 20u
+Rtie BGND 0 1
+C5m V3V3 BGND 22u
+Biso_in V3V3 BGND I=V(ISOX,VN40)*V(ISOX,V12)/7.2/(0.8*max(V(V3V3,BGND),1))
+Biso_out ISOX VN40 V=4*V(V3V3,BGND)
+Riso_o V12 ISOX 7.2
+C6m V12 VN40 10u
+R9R10m V12 VN40 200
+C9 V12 VN40 47u
+C1 V12 VN40 10u
+R6 V12 UVLO 110k
+R10 UVLO VN40 21.5k
+Rdcr N002 V12 1.7
+L1 N002 SW 1m
+M1 SW GATE N003 N003 FDMC86240
+R9 N003 VN40 0.27
+R5 N004 N003 909
+R4 CSP N004 100
+C6 CSP VN40 100p
+D1 SW VP40 SS120
+C5 VP40 N005 100u
+Resr N005 VN40 0.15
+C8 VP40 VN40 100n
+R1 VP40 FB 787k
+R2 FB VN40 10k
+Vclk CLK VN40 PULSE(0 1 0 5n 5n {0.9/FSW} {1/FSW})
+Vramp RAMP VN40 PULSE(0 1 0 {0.9/FSW} 5n 1n {1/FSW})
+Bslope VN40 CSP I=30u*V(RAMP,VN40)
+Bss VN40 SS I=10u*min(1,max(0,2*(3-V(SS,VN40))))
+C7 SS VN40 47u
+Bea VN40 COMP I=2m*(min(V(SS,VN40),1)-V(FB,VN40))-10m*max(V(COMP,VN40)-2.5,0)+10m*max(-V(COMP,VN40),0)
+R8 COMP N006 191k
+C3 N006 VN40 47n
+C2 COMP VN40 68p
+Btrip N007 VN40 V=u(V(CLK,VN40)-0.5)*max(u(V(TRIP,VN40)-0.5),max(u(V(CSP,VN40)+0.04*V(RAMP,VN40)-(V(COMP,VN40)-0.3)/10),u(V(CSP,VN40)-0.1)))
+Rtrip TRIP N007 1k
+Ctrip TRIP VN40 20p
+Bgate N008 VN40 V=6.85*u(V(CLK,VN40)-0.5)*u(0.5-V(TRIP,VN40))*u(V(UVLO,VN40)-1.5)
+Rg GATE N008 5
+R1s VP40 N009 100k
+R2s N009 VN40 100k
+XU2 N009 N010 VP40 VN40 N010 OPA455
+R3s 0 N010 49.9
+C3s VP40 0 10u
+C4s 0 VN40 10u
+C1s VP40 0 100n
+C2s 0 VN40 100n
+C6s VP40 VN40 100n
+V5P P5 0 5
+V5N N5 0 -5
+V3R VREF33 0 3.3
+XU4A VREF33 N011 P5 N5 N011 OPA2192
+R3g N012 N011 20k
+XU4B N013 N012 P5 N5 CMD OPA2192
+R6g CMD N012 20k
+Bdac N014 0 V=1.65+{IPK*RSENSE/2}*min(1,time/{TRAMP})*sin(6.283185*{FREQ}*floor(time*{FS})/{FS})
+Rdac N013 N014 6.25k
+XU1 N015 N016 VP40 VN40 N017 OPA462
+R6h N016 0 100k
+R5h N017 N016 100k
+C4h N017 N016 10p
+R13h N018 N017 300
+R4h OUT N018 300
+R1h N015 CMD 100k
+R12h N019 N015 30k
+RV1 N020 N019 {TRIM}
+R11h N021 N020 20k
+R2h OUT N021 45.5k
+C2h VP40 0 100n
+C3h 0 VN40 100n
+C5h VP40 0 1u
+C6h 0 VN40 1u
+RLa OUT LD 2k
+RLb LD 0 3k
+S1 LD 0 SWC 0 SWL
+Vsw SWC 0 PULSE(1 0 {TSTEP} 1u 1u 1 2)
+.tran 1u 12m 0 100n
+.save V(out) V(ld) V(cmd) V(vp40) V(vn40) V(v12) V(v3v3) V(bat) V(bgnd) V(sw) V(gate) V(fb) V(comp) V(csp) I(RLa) I(L1) I(Vbat)
+.param FREQ=2k IPK=5m RSENSE=600 TRIM=3.9k
+.param TRAMP=2m TSTEP=7m FS=312.5k FSW=395.7k
+.ic V(VP40)=39.85 V(VN40)=-39.85 V(V12)=-27.67 V(SS)=-37.35 V(COMP)=-38.72
+.model FDMC86240 VDMOS(Rg=2 Vto=3 Rd=50m Rs=10m Kp=30 Cgdmax=200p Cgdmin=10p Cgs=1n Cjo=200p Is=10p Rb=20m)
+.model SS120 D(Is=2u Rs=0.15 N=1.2 Cjo=60p BV=200)
+.model SWL SW(Ron=0.01 Roff=100Meg Vt=0.5 Vh=0)
+* Behavioural op amp: one pole, slew limit, output swing and current limit, supply current
+.subckt OPA462 inp inn vp vn out
+B1 vn x I=3.2m*tanh(1.276*(V(inp)-V(inn)))
+C1 x vn 100p
+R1 x vn 245Meg
+B2 x vn I=10m*(max(V(x)-V(vp)+1.5,0)-max(V(vn)+1.5-V(x),0))
+B3 vp out I=max(0,min(45m,(V(x)-V(out))/50))
+B4 out vn I=max(0,min(45m,(V(out)-V(x))/50))
+B5 vp vn I=3.2m*tanh(V(vp,vn)/5)
+.ends
+* Behavioural op amp: one pole, slew limit, output swing and current limit, supply current
+.subckt OPA455 inp inn vp vn out
+B1 vn x I=3.2m*tanh(1.276*(V(inp)-V(inn)))
+C1 x vn 100p
+R1 x vn 245Meg
+B2 x vn I=10m*(max(V(x)-V(vp)+1.5,0)-max(V(vn)+1.5-V(x),0))
+B3 vp out I=max(0,min(45m,(V(x)-V(out))/50))
+B4 out vn I=max(0,min(45m,(V(out)-V(x))/50))
+B5 vp vn I=3.2m*tanh(V(vp,vn)/5)
+.ends
+* Behavioural op amp: one pole, slew limit, output swing and current limit, supply current
+.subckt OPA2192 inp inn vp vn out
+B1 vn x I=2m*tanh(3.1416*(V(inp)-V(inn)))
+C1 x vn 100p
+R1 x vn 160Meg
+B2 x vn I=10m*(max(V(x)-V(vp)+0.2,0)-max(V(vn)+0.2-V(x),0))
+B3 vp out I=max(0,min(65m,(V(x)-V(out))/50))
+B4 out vn I=max(0,min(65m,(V(out)-V(x))/50))
+B5 vp vn I=1m*tanh(V(vp,vn)/5)
+.ends
+.end

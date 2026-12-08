@@ -1,8 +1,8 @@
 """Build one consolidated parts order for the complete 4-channel system from each board's parts list.
 
-  python3 tools/parts_order.py      (from the repository root) -> releases/Parts_Order_4_channels.csv
+  python3 tools/parts_order.py      (from the repository root) -> releases/Parts_Lists/Parts_Order_4_channels.csv
 
-System: 2 Motherboard Rev B, 4 Howland Rev B, 6 Buck-Boost, 4 Boost, 4 Rail Splitter, 2 Signal Generator.
+System: 2 Motherboard Rev C, 4 Howland Rev B, 6 Buck-Boost, 4 Boost, 4 Rail Splitter, 2 Signal Generator.
 Connectors that are replaced by mounting pins when a board sits on the motherboard are left out.
 """
 import collections
@@ -25,7 +25,7 @@ def add(board, qty, value, mpn, maker="", note=""):
 
 
 # Motherboard and Howland: generated lists (Qty, References, Value, Footprint, MPN, Notes)
-for board, path in (("Motherboard", "boards/Motherboard/Motherboard_RevB_BOM.csv"), ("Howland", "boards/Howland_Pump/HowlandPump_RevB_BOM.csv")):
+for board, path in (("Motherboard", "boards/Motherboard/Motherboard_RevC_BOM.csv"), ("Howland", "boards/Howland_Pump/HowlandPump_RevB_BOM.csv")):
     for q, refs, value, fp, mpn, note in list(csv.reader(open(path)))[1:]:
         if fp.startswith("MOD_") or not q.isdigit() or "DNP" in value or refs.startswith("("):
             continue
@@ -88,7 +88,7 @@ for key, r in rows.items():
 for value, mpn, qty, note in EXTRA:
     out.append([value, mpn, "", qty, qty, "system", note])
 body = sorted(out[1:], key=lambda r: (0 if r[5] == "system" else 1 if not re.match(r"^[\d.]", r[0]) else 2, r[0].lower()))
-csv.writer(open("releases/Parts_Order_4_channels.csv", "w", newline="")).writerows([out[0]] + body)
+csv.writer(open("releases/Parts_Lists/Parts_Order_4_channels.csv", "w", newline="")).writerows([out[0]] + body)
 print(len(body), "lines")
 for r in body:
     if r[5] == "system" or not re.match(r"^[\d.]", r[0]):

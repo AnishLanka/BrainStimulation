@@ -1,0 +1,9 @@
+1,ESP32-S3-DEVKIT-LIPO,Olimex,system,ESP32-S3-DevKitC-1-N8R8,"replaces ESP32-S3-DevKitC-1-N8R8: Espressif's board is discontinued and out of stock at DigiKey, Mouser and Adafruit. Same ESP32-S3-WROOM-1-N8R8 module and the same header pin order (Olimex Rev B schematic). On-board extras: GPIO 5 = power sense, GPIO 6 = battery sense, GPIO 38 = LED. Row spacing and whether headers come soldered are not confirmed; 776 in stock on digikey.com 2026-11-16"
+4,AMC0330RDWVR,,Motherboard 2x2,AMC0330R,parts list
+4,ISOW7740DFMR,Texas Instruments,SignalGen 2x2,ISOW7741DFM,"replaces ISOW7741DFM: ISOW7741 is out of stock everywhere until 2027. ISOW7740 differs only in the 4th channel's direction, and both Signal Generator isolators leave that channel unconnected (pins 5 and 16). Not the F version; 314 in stock on digikey.com 2026-11-16"
+4,ERA-6AEB303V,,Motherboard 2x2,30k 0.1% 0805,parts list | kept: 0.1 %
+16,CBTS010A,Essentra,Howland 4x4,"M3 x 5 mm nylon hex standoff, female-female","hardware; 13,420 in stock on digikey.com 2026-11-16"
+32,50M030050P006,Essentra,Howland 8x4,"M3 x 6 mm nylon pan-head Phillips screw","hardware; 58,750 in stock on digikey.com 2026-11-16"
+1,1528-1996-ND,Adafruit,system,"Adafruit 259 single-cell Li-ion charger (500 mA default)","hardware; DigiKey part number; 91 in stock on digikey.com 2026-11-16"
+2,1528-5035-ND,Adafruit,Motherboard 1x2,"Adafruit 5035 Li-ion pack 3.7 V 10 Ah, protected, 3 A continuous","battery; DigiKey part number; 797 in stock on digikey.com 2026-11-16; its cable is rated 2 A"
+2,1528-2617-ND,Adafruit,Motherboard 1x2,"Adafruit 3814 JST-PH lead that plugs into the battery, bare wires to J1","battery lead; DigiKey part number; 10,189 in stock on digikey.com 2026-11-16; 28 AWG"

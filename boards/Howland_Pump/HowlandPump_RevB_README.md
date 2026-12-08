@@ -2,7 +2,7 @@
 
 Same circuit, outline (56 × 70 mm) and J1 / J2 positions as Anish's board. Rev B adds
 the balance trimmer, an output connector and the fixes below so the board can mount on
-Motherboard Rev B. Anish's files in `kicad/Anish_Work/` are untouched; Rev B is in
+Motherboard Rev C. Anish's files in `kicad/Anish_Work/` are untouched; Rev B is in
 `kicad/Peter_Work/`.
 
 Status: **designed and file-checked, not ordered, not built.** KiCad 10.0.8 reports
@@ -42,6 +42,17 @@ With power off, measure resistance from each pin to −40 V.
 
 Unchanged: OPA462, ±40 V rails, R1 / R5 / R6 100 kΩ, R12 30 kΩ, the five 9.1 kΩ
 resistors, C1–C3, the DNP test load Rload1, and the positions of J1 and J2.
+
+**As built (decided 2026-11-29): R4 = R13 = 300 Ω**, because the lab kit has no 330 Ω.
+Full command then gives ±5.5 mA, so 5 mA is no longer the hardware ceiling. The Pico
+firmware is set for this (`HOWLAND_SENSE_OHM 600` in `firmware/RP2040_DDS_FW/dds_state.h`)
+and scales the command so the delivered current still matches the request and stops at
+5 mA. If a board is built with 330 Ω, set that constant to 660 and rebuild; the
+resistors and the constant must agree on every board one Pico drives.
+
+**R11 may be 20 kΩ instead of 18 kΩ** (the kit has no 18 kΩ). The chain then adjusts
+95.5–105.5 kΩ and the 99.4 kΩ target sits at about 3.9 kΩ on RV1, roughly 10 turns from
+the low end. Do not use 15 kΩ or 22 kΩ: the target falls too close to an end of travel.
 
 To keep the Rev A scale (2.0 mA/V, 6.6 mA at full command), fit R13 = 300 Ω and
 R4 = 200 Ω. The trimmer range covers both.
